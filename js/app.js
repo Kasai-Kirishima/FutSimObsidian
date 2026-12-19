@@ -29,7 +29,7 @@
     getNewsDefaults();
     const watched=world.players.filter(p=>p.watching).length, clubs=world.clubs.length, count=world.players.length;
     const matches=world.results.length, active=world.players.filter(p=>p.stats.apps>0).length;
-    $('#overviewStats').innerHTML=statsCard('ФУТБОЛИСТЫ',count.toLocaleString('ru-RU'),'Игровая база и академии','♟')+statsCard('КЛУБЫ',clubs,'9 исторических лиг','▦')+statsCard('СЫГРАННЫЕ МАТЧИ',matches.toLocaleString('ru-RU'),'Во всех симулированных турнирах','◉')+statsCard('ПОД НАБЛЮДЕНИЕМ',watched,'Избранные футболисты','☆');
+    $('#overviewStats').innerHTML=statsCard('ФУТБОЛИСТЫ',count.toLocaleString('ru-RU'),'Игровая база и академии','♟')+statsCard('КЛУБЫ',clubs,`${D.leagues.length} лиг и дивизионов`,'▦')+statsCard('СЫГРАННЫЕ МАТЧИ',matches.toLocaleString('ru-RU'),'Во всех симулированных турнирах','◉')+statsCard('ПОД НАБЛЮДЕНИЕМ',watched,'Избранные футболисты','☆');
     $('#dashboardNews').innerHTML=world.news.slice(0,4).map(n=>`<div class="compact-news"><div class="news-marker"></div><div><b>${safe(n.title)}</b><small>${safe(n.time)} · ${safe(n.category.toUpperCase())}</small></div></div>`).join('');
     $('#navPlayersCount').textContent=count.toLocaleString('ru-RU');$('#navWatchCount').textContent=watched;
   }
@@ -49,7 +49,7 @@
     const search=($('#playerSearch')?.value||'').trim().toLowerCase(), league=$('#playerLeagueFilter')?.value||'all',position=$('#playerPositionFilter')?.value||'all',sort=$('#playerSort')?.value||'rating';
     let list=world.players.filter(p=>(!search||`${p.name} ${p.clubName} ${p.nationality}`.toLowerCase().includes(search))&&(league==='all'||p.leagueId===league)&&(position==='all'||p.position===position));
     const sorters={rating:(a,b)=>b.rating-a.rating,value:(a,b)=>b.value-a.value,age:(a,b)=>a.age-b.age,name:(a,b)=>a.name.localeCompare(b.name)};list.sort(sorters[sort]||sorters.rating);playerFilterCache=list;const pages=Math.max(1,Math.ceil(list.length/playersPageSize));playerPage=Math.max(0,Math.min(playerPage,pages-1));const current=list.slice(playerPage*playersPageSize,(playerPage+1)*playersPageSize);
-    $('#playersTableBody').innerHTML=current.map(p=>`<tr><td><div class="player-cell"><div class="player-avatar">${p.avatar?`<img src="${p.avatar}" alt="">`:safe(E.initials(p.name))}</div><div><b>${safe(p.name)} ${p.source?.startsWith('generated')?'<small class="source-flag">GEN</small>':''}</b><small>${safe(p.nationality)} · ${p.isYouth?'Молодёжка':'Основной состав'}</small></div></div></td><td>${safe(p.clubName||'Без клуба')}</td><td>${p.age}</td><td>${safe(p.position)}</td><td><span class="rating-pill">${p.rating}</span></td><td class="money">${money(p.value)}</td><td>${p.stats.apps}</td><td>${p.stats.goals} · ${p.stats.assists}</td><td><div class="inline-actions"><button class="mini-action ${p.watching?'following':''}" data-follow="${p.id}" title="Наблюдать">☆</button><button class="mini-action" data-profile="${p.id}" title="Профиль">↗</button></div></td></tr>`).join('')||'<tr><td colspan="9" class="no-results">Ничего не найдено.</td></tr>';
+    $('#playersTableBody').innerHTML=current.map(p=>{const mark=p.source?.startsWith('generated')?'<small class="source-flag">GEN</small>':(p.transfermarktId||p.source?.startsWith('transfermarkt'))?'<small class="source-flag tm-flag">TM</small>':p.source==='curated-2018'?'<small class="source-flag">BASE</small>':'';return `<tr><td><div class="player-cell"><div class="player-avatar">${p.avatar?`<img src="${p.avatar}" alt="">`:safe(E.initials(p.name))}</div><div><b>${safe(p.name)} ${mark}</b><small>${safe(p.nationality)} · ${p.isYouth?'Молодёжка':'Основной состав'}</small></div></div></td><td>${safe(p.clubName||'Без клуба')}</td><td>${p.age}</td><td>${safe(p.position)}</td><td><span class="rating-pill">${p.rating}</span></td><td class="money">${money(p.value)}</td><td>${p.stats.apps}</td><td>${p.stats.goals} · ${p.stats.assists}</td><td><div class="inline-actions"><button class="mini-action ${p.watching?'following':''}" data-follow="${p.id}" title="Наблюдать">☆</button><button class="mini-action" data-profile="${p.id}" title="Профиль">↗</button></div></td></tr>`;}).join('')||'<tr><td colspan="9" class="no-results">Ничего не найдено.</td></tr>';
     $('#playerListSummary').textContent=`ФУТБОЛИСТЫ · ${list.length.toLocaleString('ru-RU')}`;$('#playerPaginationLabel').textContent=`Показано ${list.length?playerPage*playersPageSize+1:0}–${Math.min((playerPage+1)*playersPageSize,list.length)} из ${list.length}`;$('#playersPrev').disabled=playerPage===0;$('#playersNext').disabled=playerPage>=pages-1;$('#navPlayersCount').textContent=world.players.length.toLocaleString('ru-RU');
   }
   function clubBadge(name){return safe(String(name).split(/\s+/).map(x=>x[0]||'').join('').slice(0,3).toUpperCase());}
@@ -191,10 +191,18 @@
   }
   function selectCareerOffer(p,id){const o=p.contractOffers.find(x=>x.id===id);if(!o)return;p.clubId=o.clubId;p.clubName=o.clubName;p.leagueId=world.clubs.find(c=>c.id===o.clubId)?.leagueId||null;p.leagueName=o.league||'';p.wage=o.wage;p.contractYears=o.years;p.contractOffers=[];save();closeModal();renderCareer();toast(`Контракт с ${p.clubName} подписан`);}
   function playCareerMatch(){const p=byId(world.careerPlayerId);if(!p)return;if(!p.clubId){toast('Сначала выбери клуб или контракт');showCareerOffers(p);return;}const opp=E.pick(world.clubs.filter(c=>c.leagueId===p.leagueId&&c.id!==p.clubId));const club=clubById(p.clubId);if(!opp||!club){toast('Для матча нужен клуб из выбранной лиги');return;}const goals=E.rand(0,3),oppGoals=E.rand(0,3),playedRating=E.clamp(6.0+Math.random()*2.8+(p.rating-70)*.02,4.5,9.8);p.stats.apps++;p.stats.minutes+=90;p.stats.totalRating+=playedRating;p.stats.avgRating=p.stats.totalRating/p.stats.apps;p.stats.goals+=Math.random()<(p.position==='НАП'||p.position==='ФРВ'?.55:.18)?1:0;p.stats.assists+=Math.random()<.24?1:0;p.form=E.clamp(p.form+E.rand(-3,5),30,99);p.fatigue=E.clamp(p.fatigue+E.rand(5,12),0,100);if(Math.random()<.018){p.injury='Лёгкое повреждение';p.stats.injuries++;}const res={id:E.uid('cm'),date:world.season,leagueId:p.leagueId,leagueName:p.leagueName,home:club.name,away:opp.name,homeGoals:goals,awayGoals:oppGoals,bestPlayer:p.name,career:true};world.results.unshift(res);E.addNews(world,'player',`${p.name}: матч завершён со счётом ${goals}:${oppGoals}`,`${p.name} провёл матч за ${club.name}. Средняя оценка карьеры теперь ${p.stats.avgRating.toFixed(2)}.`,{playerId:p.id});save();renderCareer();toast(`Матч сыгран · оценка ${playedRating.toFixed(1)}`);}
-  function trainCareerPlayer(){const p=byId(world.careerPlayerId);if(!p)return;if(p.fatigue>70){toast('Игроку нужно восстановиться перед интенсивной тренировкой');return;}const improvement=Math.random()<.76?1:0;if(improvement)p.rating=E.clamp(p.rating+1,1,100);p.fatigue=E.clamp(p.fatigue+E.rand(7,13),0,100);p.form=E.clamp(p.form+E.rand(2,5),30,99);p.value=E.estimateValue(p.rating,p.age);save();renderCareer();toast(improvement?'Тренировка успешна: рейтинг +1':'Тренировка завершена: улучшена форма');}
+  function trainCareerPlayer(){const p=byId(world.careerPlayerId);if(!p)return;if(p.fatigue>70){toast('Игроку нужно восстановиться перед интенсивной тренировкой');return;}const improvement=Math.random()<.76?1:0;if(improvement)p.rating=E.clamp(p.rating+1,1,100);p.fatigue=E.clamp(p.fatigue+E.rand(7,13),0,100);p.form=E.clamp(p.form+E.rand(2,5),30,99);p.value=E.estimateValue(p.rating,p.age);p.marketValueSource='Игровая оценка после тренировки';p.marketValueDate=world.season;save();renderCareer();toast(improvement?'Тренировка успешна: рейтинг +1':'Тренировка завершена: улучшена форма');}
   function showPositionStudy(){const p=byId(world.careerPlayerId);if(!p)return;const options=D.youthPositions.filter(x=>x!==p.position&&!p.secondary.includes(x));openModal('Изучить новую позицию',`<p class="sim-warning">Игрок начнёт осваивать выбранную роль. Изученная позиция добавится в дополнительные позиции.</p><div class="form-field"><label>НОВАЯ ПОЗИЦИЯ</label><select id="studyPosition">${options.map(x=>`<option>${x}</option>`).join('')}</select></div>`,`<button class="btn btn-ghost" id="studyCancel">Отмена</button><button class="btn btn-primary" id="studyConfirm">Начать обучение</button>`,true);$('#studyCancel').onclick=closeModal;$('#studyConfirm').onclick=()=>{const pos=$('#studyPosition').value;if(pos){p.secondary.push(pos);p.rating=E.clamp(p.rating+0,1,100);save();closeModal();renderCareer();toast(`Позиция ${pos} добавлена в профиль`);}};}
   function showCareerOffersAgain(){const p=byId(world.careerPlayerId);if(!p)return;p.contractOffers=E.generateOffersForPlayer(world,p);showCareerOffers(p);}
-  function showPlayerProfile(id){const p=byId(id);if(!p)return;const c=clubById(p.clubId);const body=`<div class="player-modal-top"><div class="player-modal-avatar">${p.avatar?`<img src="${p.avatar}" alt="">`:safe(E.initials(p.name))}</div><div><div class="eyebrow">${p.source?.startsWith('generated')?'GENERATED PLAYER':p.source==='curated-2018'?'2018/19 CURATED RECORD':'CUSTOM FOOTBALLER'}</div><h2>${safe(p.name)}</h2><p>${safe(p.clubName)} · ${safe(p.nationality)} · ${p.age} лет</p></div><span class="rating-pill">${p.rating} OVR</span></div><div class="player-stat-grid"><div class="player-stat"><b>${p.stats.apps}</b><small>МАТЧИ</small></div><div class="player-stat"><b>${p.stats.goals}</b><small>ГОЛЫ</small></div><div class="player-stat"><b>${p.stats.assists}</b><small>АССИСТЫ</small></div><div class="player-stat"><b>${(p.stats.avgRating||0).toFixed(2)}</b><small>СР. ОЦЕНКА</small></div><div class="player-stat"><b>${p.stats.cleanSheets}</b><small>СУХИЕ МАТЧИ</small></div><div class="player-stat"><b>${money(p.value)}</b><small>РЫНОЧНАЯ СТОИМОСТЬ</small></div><div class="player-stat"><b>${p.potential}</b><small>ПОТЕНЦИАЛ</small></div><div class="player-stat"><b>${p.age<21?'U21':'Senior'}</b><small>ВОЗРАСТНАЯ ГРУППА</small></div></div><div class="detail-columns"><div class="detail-box"><h4>Параметры</h4><div class="detail-row"><span>Позиция</span><b>${safe(p.position)}</b></div><div class="detail-row"><span>Доп. позиции</span><b>${safe(p.secondary.join(', ')||'—')}</b></div><div class="detail-row"><span>Стиль</span><b>${safe(p.style)}</b></div><div class="detail-row"><span>Рабочая нога</span><b>${safe(p.foot)}</b></div><div class="detail-row"><span>Рост / вес</span><b>${p.height} см / ${p.weight} кг</b></div><div class="detail-row"><span>Зарплата</span><b>€${p.wage.toLocaleString('ru-RU')} / нед.</b></div></div><div class="detail-box"><h4>Состояние и особенности</h4><div class="detail-row"><span>Форма</span><b>${p.form}/100</b></div><div class="detail-row"><span>Мораль</span><b>${p.morale}/100</b></div><div class="detail-row"><span>Усталость</span><b>${p.fatigue}/100</b></div><div class="detail-row"><span>Повреждение</span><b>${safe(p.injury||'Нет')}</b></div><div class="detail-row"><span>Сильные стороны</span><b>${safe(p.strengths.join(', ')||'Не заданы')}</b></div><div class="detail-row"><span>Слабые стороны</span><b>${safe(p.weaknesses.join(', ')||'Не заданы')}</b></div></div></div>`;
+  function showPlayerProfile(id){
+    const p=byId(id);if(!p)return;
+    const sourceLabel=p.source?.startsWith('generated')?'GENERATED PLAYER':(p.transfermarktId||p.source?.startsWith('transfermarkt'))?'TRANSFERMARKT-DERIVED PLAYER':p.source==='curated-2018'?'2018/19 HISTORICAL RECORD':'CUSTOM FOOTBALLER';
+    const valueSource=p.historicalMarketValue?`Архив Transfermarkt: ${money(p.historicalMarketValue.value)} · ${safe(p.historicalMarketValue.date||'дата не указана')}`:p.marketValueSource?`${safe(p.marketValueSource)} · ${safe(p.marketValueDate||'дата не указана')}`:'Игровая оценка; не подтверждена Transfermarkt';
+    const h=p.historicalStats;
+    const historicalBlock=h?`<div class="detail-box historical-data-box"><h4>Историческая статистика · ${safe(h.season||'2018/19')}</h4><div class="detail-row"><span>Матчи</span><b>${Number(h.apps||0)}</b></div><div class="detail-row"><span>Голы / ассисты</span><b>${Number(h.goals||0)} / ${Number(h.assists||0)}</b></div><div class="detail-row"><span>Минуты</span><b>${Number(h.minutes||0).toLocaleString('ru-RU')}</b></div><div class="detail-row"><span>Жёлтые / красные</span><b>${Number(h.yellow||0)} / ${Number(h.red||0)}</b></div><div class="detail-row"><span>Источник</span><b>${safe(h.source||'Исторический импорт')}</b></div><small>Эти показатели не входят в статистику текущей симуляции.</small></div>`:'';
+    const transfers=(p.historicalTransfers||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const transferBlock=transfers.length?`<div class="detail-box historical-data-box"><h4>История переходов · 2018/19</h4>${transfers.map(t=>`<div class="detail-row transfer-history-row"><span>${safe(t.date)} · ${safe(t.from)} → ${safe(t.to)}</span><b>${t.feeEur===0?'Свободный переход':t.feeEur?money(t.feeEur/1000000):'Сумма неизвестна'}</b></div>`).join('')}</div>`:'';
+    const body=`<div class="player-modal-top"><div class="player-modal-avatar">${p.avatar?`<img src="${p.avatar}" alt="">`:safe(E.initials(p.name))}</div><div><div class="eyebrow">${sourceLabel}</div><h2>${safe(p.name)}</h2><p>${safe(p.clubName)} · ${safe(p.nationality)} · ${p.age} лет</p>${p.transfermarktId?`<small>Transfermarkt ID: ${safe(p.transfermarktId)} ${p.transfermarktProfileUrl?`· <a href="${safe(p.transfermarktProfileUrl)}" target="_blank" rel="noopener" class="text-button">Профиль источника ↗</a>`:''}</small>`:''}</div><span class="rating-pill">${p.rating} OVR</span></div><div class="player-stat-grid"><div class="player-stat"><b>${p.stats.apps}</b><small>МАТЧИ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${p.stats.goals}</b><small>ГОЛЫ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${p.stats.assists}</b><small>АССИСТЫ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${(p.stats.avgRating||0).toFixed(2)}</b><small>СР. ОЦЕНКА</small></div><div class="player-stat"><b>${p.stats.cleanSheets}</b><small>СУХИЕ МАТЧИ</small></div><div class="player-stat"><b>${money(p.value)}</b><small>РЫНОЧНАЯ СТОИМОСТЬ</small></div><div class="player-stat"><b>${p.potential}</b><small>ПОТЕНЦИАЛ</small></div><div class="player-stat"><b>${p.age<21?'U21':'Senior'}</b><small>ВОЗРАСТНАЯ ГРУППА</small></div></div><div class="detail-box value-source-box"><div class="detail-row"><span>Происхождение стоимости</span><b>${valueSource}</b></div></div><div class="detail-columns"><div class="detail-box"><h4>Параметры</h4><div class="detail-row"><span>Позиция</span><b>${safe(p.position)}</b></div><div class="detail-row"><span>Доп. позиции</span><b>${safe(p.secondary.join(', ')||'—')}</b></div><div class="detail-row"><span>Стиль</span><b>${safe(p.style)}</b></div><div class="detail-row"><span>Рабочая нога</span><b>${safe(p.foot)}</b></div><div class="detail-row"><span>Рост / вес</span><b>${p.height} см / ${p.weight} кг</b></div><div class="detail-row"><span>Зарплата</span><b>€${p.wage.toLocaleString('ru-RU')} / нед.</b></div></div><div class="detail-box"><h4>Состояние и особенности</h4><div class="detail-row"><span>Форма</span><b>${p.form}/100</b></div><div class="detail-row"><span>Мораль</span><b>${p.morale}/100</b></div><div class="detail-row"><span>Усталость</span><b>${p.fatigue}/100</b></div><div class="detail-row"><span>Повреждение</span><b>${safe(p.injury||'Нет')}</b></div><div class="detail-row"><span>Сильные стороны</span><b>${safe(p.strengths.join(', ')||'Не заданы')}</b></div><div class="detail-row"><span>Слабые стороны</span><b>${safe(p.weaknesses.join(', ')||'Не заданы')}</b></div></div></div>${historicalBlock}${transferBlock}`;
     openModal('Профиль футболиста',body,`<button class="btn btn-ghost" id="profileWatchBtn">${p.watching?'Убрать из наблюдения':'Следить за игроком'} ☆</button><button class="btn btn-primary" id="profileCloseBtn">Закрыть</button>`);$('#profileCloseBtn').onclick=closeModal;$('#profileWatchBtn').onclick=()=>{p.watching=!p.watching;save();closeModal();renderPage(currentPage);toast(p.watching?'Добавлен в наблюдение':'Удалён из наблюдения');};
   }
   function showClubProfile(id){const c=clubById(id);if(!c)return;const squad=world.players.filter(p=>p.clubId===id).sort((a,b)=>b.rating-a.rating);const body=`<div class="club-detail-grid"><div class="club-detail-hero"><div class="club-badge">${clubBadge(c.name)}</div><h2>${safe(c.name)}</h2><p>${safe(c.league)} · ${safe(c.country)}</p><div class="club-detail-meta"><div><small>СИЛА КОМАНДЫ</small><b>${c.power} / 100</b></div><div><small>ТРЕНЕР</small><b>${safe(c.coach)}</b></div><div><small>ТАКТИЧЕСКАЯ СХЕМА</small><b>${safe(c.formation)}</b></div><div><small>СТИЛЬ</small><b>${safe(c.style)}</b></div><div><small>СТАДИОН</small><b>${safe(c.stadium)}</b></div><div><small>ВМЕСТИМОСТЬ</small><b>${Number(c.capacity).toLocaleString('ru-RU')}</b></div></div></div><div class="detail-box"><h4>Состав · ${squad.length} игроков</h4>${squad.slice(0,14).map(p=>`<div class="detail-row"><span>${safe(p.name)} · ${safe(p.position)}</span><b>${p.rating}</b></div>`).join('')||'<div class="empty-state">Состав появится при загрузке команды.</div>'}</div></div>`;openModal('Информация о клубе',body,`<button class="btn btn-primary" id="clubCloseBtn">Закрыть</button>`);$('#clubCloseBtn').onclick=closeModal;}
@@ -224,11 +232,265 @@
   // Career buttons are rebound after page render.
   const careerObserver=new MutationObserver(()=>{if(currentPage!=='career')return;if($('#careerMatchBtn'))$('#careerMatchBtn').onclick=playCareerMatch;if($('#careerTrainBtn'))$('#careerTrainBtn').onclick=trainCareerPlayer;if($('#careerOffersBtn'))$('#careerOffersBtn').onclick=showCareerOffersAgain;if($('#careerNewPosition'))$('#careerNewPosition').onclick=showPositionStudy;if($('#careerRetireBtn'))$('#careerRetireBtn').onclick=()=>{if(confirm('Завершить эту карьеру? Игрок останется в базе.')){world.careerPlayerId=null;save();renderCareer();toast('Карьера завершена. Игрок сохранён в базе.');}};});careerObserver.observe($('#careerActive'),{childList:true,subtree:true});
   $('#generateOffersBtn').onclick=()=>{const n=E.generateSeasonTransfers(world);save();renderTransfers();toast(`Сгенерировано ${n.length} контрактных предложений`);};
-  // Bulk CSV import: supports Transfermarkt-style squad exports.
-  function parseCSV(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return [];const delimiter=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';const parseLine=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}else if(ch===delimiter&&!q){out.push(cur.trim());cur='';}else cur+=ch;}out.push(cur.trim());return out;};const headers=parseLine(lines.shift()).map(h=>h.toLowerCase().trim().replace(/[^a-z0-9_]/g,''));return lines.map(line=>{const cells=parseLine(line);const row={};headers.forEach((h,i)=>row[h]=cells[i]||'');return row;});}
-  function importCSVFile(file){if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const rows=parseCSV(e.target.result);let added=0,skipped=0;rows.forEach(r=>{const name=r.player_name||r.playername||r.name||r.full_name||r.fullname;if(!name){skipped++;return;}let clubName=r.club_name||r.club||'';let club=clubName?world.clubs.find(c=>c.name.toLowerCase()===clubName.toLowerCase()||c.name.toLowerCase().includes(clubName.toLowerCase())||clubName.toLowerCase().includes(c.name.toLowerCase())):null;let pos=(r.position||r.pos||'').toLowerCase();const posMap=[['goalkeeper','ВРТ'],['goal','ВРТ'],['defender','ЦЗ'],['defence','ЦЗ'],['midfielder','ЦП'],['midfield','ЦП'],['forward','НАП'],['attack','НАП'],['striker','НАП'],['winger','ЛВ']];let ruPos=D.youthPositions.includes(r.position)?r.position:(posMap.find(([k])=>pos.includes(k))?.[1]||'ЦП');let age=Number(r.age)||0;if(!age&&r.date_of_birth){const date=new Date(r.date_of_birth);if(!isNaN(date))age=2018-date.getFullYear();}if(!age)age=randCSV();const nationality=r.nationality||r.nation||r.country||'Не указано';const dup=world.players.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.clubName.toLowerCase()===(clubName||'').toLowerCase());if(dup){skipped++;return;}world.players.push(E.createPlayer({name,age:Math.max(14,Math.min(42,age)),nationality,position:ruPos,clubId:club?.id||null,clubName:club?.name||clubName||'Без клуба',leagueId:club?.leagueId||null,leagueName:club?.league||r.league_name||'',rating:guessCSVRating(ruPos),source:'csv-import',isYouth:age<21}));added++;});save();renderDashboard();if(currentPage==='players')renderPlayers();$('#importStatus')&&($('#importStatus').textContent=`Импортировано: ${added} · пропущено: ${skipped}`);toast(`CSV импортирован · ${added} новых игроков`);}catch(err){toast('Не удалось прочитать CSV. Проверь формат файла.');console.error(err);}};reader.readAsText(file,'UTF-8');}
-  function randCSV(){return E.rand(17,28)}function guessCSVRating(pos){return pos==='ВРТ'?E.rand(58,77):E.rand(54,78)}
-  $('#csvImportInput').addEventListener('change',e=>importCSVFile(e.target.files[0]));$('#quickCsvInput').addEventListener('change',e=>importCSVFile(e.target.files[0]));$('#importQuickBtn').onclick=()=>$('#quickCsvInput').click();
+  // Historical data import: Transfermarkt-derived squads, player profiles and dated market values.
+  function parseCSV(text){
+    const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!lines.length)return [];
+    const delimiter=(lines[0].match(/;/g)||[]).length>(lines[0].match(/,/g)||[]).length?';':',';
+    const parseLine=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}else if(ch===delimiter&&!q){out.push(cur.trim());cur='';}else cur+=ch;}out.push(cur.trim());return out;};
+    const headers=parseLine(lines.shift()).map(h=>h.toLowerCase().trim().replace(/[^a-z0-9_]/g,''));
+    return lines.map(line=>{const cells=parseLine(line);const row={};headers.forEach((h,i)=>row[h]=cells[i]||'');return row;});
+  }
+  const normName=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const firstField=(r,keys)=>{for(const k of keys){const v=r?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}return '';};
+  function parseNumeric(v){if(v===undefined||v===null||v==='')return null;const n=Number(String(v).replace(/[ €£$,%]/g,'').replace(',','.'));return Number.isFinite(n)?n:null;}
+  function parseMarketValueMillions(row){
+    const eur=firstField(row,['market_value_in_eur','market_value_eur','value_eur']);
+    if(eur!==''){const n=Number(String(eur).replace(/[ €£$,]/g,''));return Number.isFinite(n)&&n>0?n/1000000:null;}
+    const raw=firstField(row,['market_value','marketvalue','value']);if(raw==='')return null;
+    const text=String(raw).toLowerCase().replace(/\s/g,'').replace(/,/g,'.');let n=parseFloat(text.replace(/[^0-9.\-]/g,''));if(!Number.isFinite(n))return null;
+    if(/bn|billion|млрд/.test(text))n*=1000;else if(/k|thousand|тыс/.test(text))n/=1000;else if(/m|mn|million|млн/.test(text)){}else if(Math.abs(n)>1000)n/=1000000;
+    return n>0?n:null;
+  }
+  function ageAt2018(dob){
+    if(!dob)return null;let d=new Date(dob);
+    if(isNaN(d)){const m=String(dob).match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);if(m)d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));}
+    if(isNaN(d))return null;const target=new Date(Date.UTC(2018,8,1));let a=target.getUTCFullYear()-d.getUTCFullYear();if(target.getUTCMonth()<d.getUTCMonth()||(target.getUTCMonth()===d.getUTCMonth()&&target.getUTCDate()<d.getUTCDate()))a--;return a>0&&a<60?a:null;
+  }
+  function mapPosition(position,subPosition=''){
+    const x=normName(`${subPosition} ${position}`);
+    if(D.youthPositions.includes(position))return position;
+    if(/goalkeeper|goal keeper/.test(x))return 'ВРТ';
+    if(/left back|left back|leftback/.test(x))return 'ЛЗ';
+    if(/right back|rightback/.test(x))return 'ПЗ';
+    if(/centre back|center back|centreback|centerback/.test(x))return 'ЦЗ';
+    if(/defensive midfield|defensive midfielder|defensive mid/.test(x))return 'ОПЗ';
+    if(/attacking midfield|attacking midfielder/.test(x))return 'АПЗ';
+    if(/central midfield|central midfielder|midfielder/.test(x))return 'ЦП';
+    if(/left winger|left wing/.test(x))return 'ЛВ';
+    if(/right winger|right wing/.test(x))return 'ПВ';
+    if(/second striker|shadow striker|support striker/.test(x))return 'ФРВ';
+    if(/centre forward|center forward|striker|forward|attack/.test(x))return 'НАП';
+    if(/defender|defence/.test(x))return 'ЦЗ';if(/winger/.test(x))return 'ЛВ';return 'ЦП';
+  }
+  const clubAliases={
+    'brighton and hove albion':'Brighton','brighton hove albion':'Brighton','tottenham hotspur':'Tottenham','wolverhampton wanderers':'Wolverhampton','west ham united':'West Ham',
+    'fc bayern munchen':'Bayern Munich','bayern munich':'Bayern Munich','borussia monchengladbach':'Borussia Monchengladbach','vfb stuttgart':'Stuttgart','1 fc nurnberg':'Nurnberg','fc nurnberg':'Nurnberg','fortuna dusseldorf':'Fortuna Dusseldorf','1 fc koln':'FC Koln','fc koln':'FC Koln','hertha bsc':'Hertha Berlin','fc schalke 04':'Schalke 04','tsg 1899 hoffenheim':'Hoffenheim','bayer 04 leverkusen':'Bayer Leverkusen','sc freiburg':'Freiburg','fc augsburg':'Augsburg',
+    'fc barcelona':'Barcelona','atletico madrid':'Atletico Madrid','real betis balompie':'Real Betis','athletic club':'Athletic Bilbao','real sociedad':'Real Sociedad','rc celta de vigo':'Celta Vigo','deportivo alaves':'Deportivo Alaves','ud levante':'Levante','villarreal cf':'Villarreal','sevilla fc':'Sevilla','valencia cf':'Valencia',
+    'internazionale':'Inter','fc internazionale milano':'Inter','ac milan':'AC Milan','as roma':'Roma','ssc napoli':'Napoli','juventus fc':'Juventus','ss lazio':'Lazio','atalanta bc':'Atalanta','uc sampdoria':'Sampdoria','acf fiorentina':'Fiorentina',
+    'paris saint germain':'Paris Saint-Germain','paris saint-germain':'Paris Saint-Germain','olympique lyonnais':'Lyon','olympique de marseille':'Marseille','as monaco':'Monaco','losc lille':'Lille','stade rennais':'Rennes','as saint etienne':'Saint-Etienne',
+    'psv':'PSV Eindhoven','psv eindhoven':'PSV Eindhoven','afc ajax':'Ajax','feyenoord rotterdam':'Feyenoord','az alkmaar':'AZ Alkmaar','fc porto':'Porto','sl benfica':'Benfica','sporting clube de portugal':'Sporting CP','sporting cp':'Sporting CP'
+  };
+  function findWorldClub(rawName,leagueName=''){
+    if(!rawName)return null;const raw=String(rawName).trim(),key=normName(raw),alias=clubAliases[key]||raw,ak=normName(alias);
+    let club=world.clubs.find(c=>normName(c.name)===ak||normName(c.name)===key);
+    if(!club)club=world.clubs.find(c=>normName(c.name).includes(ak)||ak.includes(normName(c.name))||normName(c.name).includes(key)||key.includes(normName(c.name)));
+    if(!club&&leagueName){const lk=normName(leagueName);const leagues=D.leagues.filter(l=>lk.includes(normName(l.name))||normName(l.name).includes(lk));if(leagues.length===1)club=world.clubs.find(c=>c.leagueId===leagues[0].id&&normName(c.name).includes(ak));}
+    return club||null;
+  }
+  function getPlayerName(r){return String(firstField(r,['player_name','playername','name','full_name','fullname','player','short_name'])).trim();}
+  function getAge(r){const dob=firstField(r,['date_of_birth','dateofbirth','dob','birth_date']);return ageAt2018(dob)||parseNumeric(firstField(r,['age','age_on_1_september','age_on_september_1']))||randCSV();}
+  function getHeight(r){const raw=String(firstField(r,['height_in_cm','height_cm','height']));if(!raw)return null;let n=parseFloat(raw.replace(',','.').replace(/[^0-9.]/g,''));if(!Number.isFinite(n))return null;if(n>100&&n<230)return n;if(n>1.4&&n<2.3)return Math.round(n*100);return null;}
+  function getStatsFromRow(r){
+    const st={};const fields={apps:['appearances','apps','games','matches'],starts:['starts','starting_appearances'],goals:['goals','goal'],assists:['assists','assists_total'],minutes:['minutes','minutes_played','time'],yellow:['yellow_cards','yellow','yellows'],red:['red_cards','red'],cleanSheets:['clean_sheets','cleansheets']};
+    Object.entries(fields).forEach(([k,keys])=>{const n=parseNumeric(firstField(r,keys));if(n!==null)st[k]=n;});
+    const avg=parseNumeric(firstField(r,['avg_rating','average_rating','rating_avg']));if(avg!==null){st.avgRating=avg;st.totalRating=avg*(st.apps||0);}
+    return st;
+  }
+  function importPlayerRows(rows,source='csv-import'){
+    let added=0,updated=0,skipped=0;const clubCounts={};
+    rows.forEach(r=>{
+      const name=getPlayerName(r);if(!name){skipped++;return;}
+      const rawClub=String(firstField(r,['club_name','club','current_club_name','team','team_name'])).trim();const leagueName=String(firstField(r,['league_name','league','competition']));const club=findWorldClub(rawClub,leagueName);
+      const tmId=String(firstField(r,['player_id','transfermarkt_id','tm_id','id'])||'').trim()||null;
+      const position=mapPosition(String(firstField(r,['sub_position','subposition','position','pos'])),String(firstField(r,['position_group','positiongroup'])));
+      const age=Math.max(14,Math.min(42,getAge(r)));const nationality=String(firstField(r,['nationality','nation','country_of_citizenship','country','nationalities'])||'Не указано');
+      const value=parseMarketValueMillions(r),height=getHeight(r),foot=String(firstField(r,['foot','preferred_foot','preferredfoot']));
+      const stats=getStatsFromRow(r);const hasStats=Object.keys(stats).length>0;
+      const key=normName(name),clubKey=club?.id||normName(rawClub);
+      let existing=(tmId?world.players.find(p=>String(p.transfermarktId||'')===tmId):null);
+      if(!existing)existing=world.players.find(p=>normName(p.name)===key&&((club&&p.clubId===club.id)||(!club&&(!rawClub||normName(p.clubName)===clubKey))));
+      const shirt=parseNumeric(firstField(r,['shirt_number','shirtnumber','number','squad_number']));
+      const statsSource={...stats,source:source==='matchday-nightly-squads'?'Matchday Nightly':'Transfermarkt-derived'};
+      if(existing){
+        if(tmId)existing.transfermarktId=tmId;if(rawClub){existing.clubName=club?.name||rawClub;if(club){existing.clubId=club.id;existing.leagueId=club.leagueId;existing.leagueName=club.league;}}
+        if(nationality!=='Не указано')existing.nationality=nationality;if(position)existing.position=position;if(age)existing.age=age;if(height)existing.height=height;if(foot)existing.foot=foot;
+        if(shirt)existing.shirtNumber=shirt;if(value){existing.value=value;existing.marketValueDate=String(firstField(r,['market_value_date','valuation_date','date'])||'2018/19');existing.marketValueSource='Transfermarkt';existing.historicalMarketValue={value,date:existing.marketValueDate,source:'Transfermarkt'};}
+        if(hasStats)existing.historicalStats={...(existing.historicalStats||{}),...statsSource,season:'2018/19'};
+        if(source.startsWith('transfermarkt'))existing.source='transfermarkt-squad-2018';else if(source==='matchday-nightly-squads')existing.source=existing.source||source;
+        updated++;if(club)clubCounts[club.id]=(clubCounts[club.id]||0)+1;return;
+      }
+      const estimate=value?Math.max(1,Math.min(98,Math.round(53+Math.log10(value+0.1)*8+(age<21?4:0)))):guessCSVRating(position);
+      const player=E.createPlayer({name,age,nationality,position,clubId:club?.id||null,clubName:club?.name||rawClub||'Без клуба',leagueId:club?.leagueId||null,leagueName:club?.league||leagueName,transfermarktId:tmId,shirtNumber:shirt||null,height:height||undefined,foot:foot||undefined,rating:estimate,value:value||undefined,marketValueSource:value?'Transfermarkt':null,marketValueDate:value?String(firstField(r,['market_value_date','valuation_date','date'])||'2018/19'):null,historicalMarketValue:value?{value,date:String(firstField(r,['market_value_date','valuation_date','date'])||'2018/19'),source:'Transfermarkt'}:null,historicalStats:hasStats?{...statsSource,season:'2018/19'}:null,source,isYouth:age<21});
+      world.players.push(player);added++;if(club)clubCounts[club.id]=(clubCounts[club.id]||0)+1;
+    });
+    // Once a club has a full historical roster, remove only generated placeholders for that club.
+    const fullClubs=new Set(Object.entries(clubCounts).filter(([id,n])=>world.players.filter(p=>p.clubId===id&&!String(p.source||'').startsWith('generated')).length>=14).map(([id])=>id));
+    if(fullClubs.size)world.players=world.players.filter(p=>!(fullClubs.has(p.clubId)&&String(p.source||'').startsWith('generated')));
+    return {added,updated,skipped,clubs:Object.keys(clubCounts).length};
+  }
+  function importTransfermarktValuations(rows){
+    const latest=new Map();let outside=0;
+    rows.forEach(r=>{const id=String(firstField(r,['player_id','transfermarkt_id','tm_id'])||'').trim();const date=String(firstField(r,['date','valuation_date','market_value_date'])||'');const value=parseMarketValueMillions(r);if(!id||!value)return;
+      if(date){const dt=new Date(date);if(!isNaN(dt)&&(dt<new Date('2018-06-01')||dt>new Date('2019-06-30'))){outside++;return;}}
+      const prev=latest.get(id);if(!prev||String(date)>String(prev.date))latest.set(id,{value,date});
+    });
+    let updated=0,unmatched=0;latest.forEach((v,id)=>{const p=world.players.find(x=>String(x.transfermarktId||'')===id);if(!p){unmatched++;return;}p.value=v.value;p.marketValueDate=v.date||'2018/19';p.marketValueSource='Transfermarkt historical valuation';p.historicalMarketValue={value:v.value,date:v.date||'2018/19',source:'Transfermarkt'};updated++;});
+    return {updated,unmatched,outside,records:latest.size};
+  }
+  function importTransfermarktClubs(rows){
+    world.tmClubMap=world.tmClubMap||{};let count=0;rows.forEach(r=>{const id=String(firstField(r,['club_id','id'])||'').trim(),name=String(firstField(r,['name','club_name'])||'').trim();if(id&&name){world.tmClubMap[id]=name;count++;}});return count;
+  }
+  function importTransfermarktProfiles(rows){
+    let attached=0,unmatched=0;const byName=new Map();
+    world.players.filter(x=>!String(x.source||'').startsWith('generated')).forEach(x=>{const k=normName(x.name);if(!byName.has(k))byName.set(k,[]);byName.get(k).push(x);});
+    rows.forEach(r=>{
+      const name=getPlayerName(r);if(!name)return;
+      const id=String(firstField(r,['player_id','transfermarkt_id','tm_id','id'])||'').trim();if(!id)return;
+      const clubName=String(firstField(r,['current_club_name','club_name','club'])||'');
+      const club=findWorldClub(clubName);const candidates=byName.get(normName(name))||[];
+      let player=club?candidates.find(x=>x.clubId===club.id):null;
+      if(!player&&candidates.length===1)player=candidates[0];
+      if(!player&&candidates.length>1){const exact=candidates.filter(x=>normName(x.clubName)===normName(clubName));if(exact.length===1)player=exact[0];}
+      if(player){player.transfermarktId=id;const dob=firstField(r,['date_of_birth','dob']);player.age=ageAt2018(dob)||player.age;player.nationality=String(firstField(r,['country_of_citizenship','nationality'])||player.nationality);player.height=getHeight(r)||player.height;player.foot=String(firstField(r,['foot'])||player.foot);player.transfermarktProfileUrl=String(firstField(r,['url','profile_url'])||player.transfermarktProfileUrl||'');player.source='transfermarkt-player-profile';attached++;}else unmatched++;
+    });
+    return {attached,unmatched};
+  }
+  function isSeason2018Date(value){
+    const d=String(value||'').slice(0,10);
+    if(!d)return false;
+    // European 2018/19 season; a little June/July buffer covers early transfers and pre-season records.
+    return d>='2018-06-01'&&d<='2019-07-31';
+  }
+  function playerByTransfermarktId(id,name=''){
+    const key=String(id||'').trim();
+    let player=key?world.players.find(p=>String(p.transfermarktId||'')===key):null;
+    if(!player&&name){const list=world.players.filter(p=>normName(p.name)===normName(name));if(list.length===1)player=list[0];}
+    if(player&&key&&!player.transfermarktId)player.transfermarktId=key;
+    return player||null;
+  }
+  function importTransfermarktAppearances(rows){
+    const totals=new Map();let accepted=0,unmatched=0;
+    rows.forEach(r=>{
+      const date=String(firstField(r,['date','match_date'])||'');const season=String(firstField(r,['season','transfer_season'])||'');
+      if(date?!isSeason2018Date(date):!/^2018\s*[/\-]\s*19$/.test(season))return;
+      const id=String(firstField(r,['player_id','transfermarkt_id'])||'').trim();const name=String(firstField(r,['player_name','name'])||'');if(!id&&!name)return;
+      const key=id||normName(name);const v=totals.get(key)||{id,name,apps:0,goals:0,assists:0,minutes:0,yellow:0,red:0};
+      v.apps++;v.goals+=parseNumeric(firstField(r,['goals']))||0;v.assists+=parseNumeric(firstField(r,['assists']))||0;v.minutes+=parseNumeric(firstField(r,['minutes_played','minutes']))||0;v.yellow+=parseNumeric(firstField(r,['yellow_cards']))||0;v.red+=parseNumeric(firstField(r,['red_cards']))||0;totals.set(key,v);accepted++;
+    });
+    let matched=0;
+    totals.forEach(v=>{const p=playerByTransfermarktId(v.id,v.name);if(!p){unmatched++;return;}p.historicalStats={...(p.historicalStats||{}),season:'2018/19',source:'Transfermarkt appearances',apps:v.apps,goals:v.goals,assists:v.assists,minutes:v.minutes,yellow:v.yellow,red:v.red};matched++;});
+    return {rows:accepted,players:totals.size,matched,unmatched};
+  }
+  function importTransfermarktTransfers(rows){
+    let accepted=0,matched=0,unmatched=0;
+    rows.forEach(r=>{
+      const date=String(firstField(r,['transfer_date','date'])||'');const season=String(firstField(r,['transfer_season','season'])||'');
+      if(date?!isSeason2018Date(date):!/^2018\s*[/\-]\s*19$/.test(season))return;
+      const id=String(firstField(r,['player_id','transfermarkt_id'])||'').trim();const name=String(firstField(r,['player_name','name'])||'');
+      const p=playerByTransfermarktId(id,name);if(!p){unmatched++;return;}
+      p.historicalTransfers=p.historicalTransfers||[];
+      const entry={date,from:String(firstField(r,['from_club_name','from_club'])||'Неизвестно'),to:String(firstField(r,['to_club_name','to_club'])||'Неизвестно'),feeEur:parseNumeric(firstField(r,['transfer_fee','fee'])),valueEur:parseNumeric(firstField(r,['market_value_in_eur']))||0,season:'2018/19',source:'Transfermarkt'};
+      if(!p.historicalTransfers.some(t=>t.date===entry.date&&t.from===entry.from&&t.to===entry.to)){p.historicalTransfers.push(entry);accepted++;matched++;}
+    });
+    return {accepted,matched,unmatched};
+  }
+  function handleImportedRows(rows){
+    if(!rows.length)return 'Файл пуст.';const sample=rows[0],keys=Object.keys(sample);
+    if(keys.includes('appearance_id')||keys.includes('minutes_played')){const v=importTransfermarktAppearances(rows);save();return `Transfermarkt appearances 2018/19: ${v.rows.toLocaleString('ru-RU')} записей, ${v.matched} игроков сопоставлено, ${v.unmatched} не найдено.`;}
+    if(keys.includes('transfer_date')||keys.includes('transfer_fee')){const v=importTransfermarktTransfers(rows);save();return `Transfermarkt transfers 2018/19: ${v.matched} переходов привязано, ${v.unmatched} игроков не найдено.`;}
+    if(keys.includes('market_value_in_eur')||keys.includes('market_value_eur')){if(keys.includes('player_id')&&!getPlayerName(sample)){const v=importTransfermarktValuations(rows);save();return `Transfermarkt valuations: обновлено ${v.updated}, не найдено ${v.unmatched}; учтены датированные оценки сезона 2018/19.`;}}
+    if(keys.includes('club_id')&&keys.includes('name')&&(keys.includes('squad_size')||keys.includes('total_market_value'))){const n=importTransfermarktClubs(rows);save();return `Привязано идентификаторов клубов Transfermarkt: ${n}.` ;}
+    if(keys.includes('player_id')&&getPlayerName(sample)&&keys.includes('date_of_birth')){const v=importTransfermarktProfiles(rows);save();return `Профили Transfermarkt: привязано ${v.attached}, без точного совпадения ${v.unmatched}. Текущая стоимость из players.csv намеренно не применялась к 2018/19.`;}
+    const r=importPlayerRows(rows,'transfermarkt-csv');save();return `Импортировано: ${r.added} · обновлено: ${r.updated} · пропущено: ${r.skipped} · клубов: ${r.clubs}.`;
+  }
+  function parseCSVRecord(line,delimiter){
+    const out=[];let cur='',quoted=false;
+    for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){cur+='"';i++;}else quoted=!quoted;}else if(ch===delimiter&&!quoted){out.push(cur.trim());cur='';}else cur+=ch;}
+    out.push(cur.trim());return out;
+  }
+  function detectCSVKind(headers){
+    const has=k=>headers.includes(k);
+    if(has('appearance_id')||has('minutes_played'))return 'appearances';
+    if(has('transfer_date')||has('transfer_fee'))return 'transfers';
+    if(has('player_id')&&(has('market_value_in_eur')||has('market_value_eur'))&&!has('name')&&!has('player_name'))return 'valuations';
+    if(has('player_id')&&(has('name')||has('player_name'))&&has('date_of_birth'))return 'profiles';
+    if(has('club_id')&&has('name')&&(has('squad_size')||has('total_market_value')))return 'clubs';
+    return 'squads';
+  }
+  async function importCSVFile(file){
+    if(!file)return;const status=$('#importStatus');
+    try{
+      if(status)status.textContent=`Читаю ${file.name} потоково…`;
+      let stream=file.stream();
+      if(file.name.toLowerCase().endsWith('.gz')){
+        if(typeof DecompressionStream==='undefined')throw new Error('Этот браузер не поддерживает распаковку GZIP. Распакуй файл в CSV и импортируй его повторно.');
+        stream=stream.pipeThrough(new DecompressionStream('gzip'));
+      }
+      const reader=stream.getReader(),decoder=new TextDecoder('utf-8');let buffer='',headers=null,delimiter=',',kind='squads',batch=[],rows=0;
+      const statsMap=new Map(),valuesMap=new Map(),transfersMap=new Map();let result={added:0,updated:0,skipped:0,clubs:0,attached:0,unmatched:0};
+      const consume=part=>{
+        if(kind==='profiles'){const v=importTransfermarktProfiles(part);result.attached+=v.attached;result.unmatched+=v.unmatched;}
+        else if(kind==='squads'){const v=importPlayerRows(part,'transfermarkt-csv');result.added+=v.added;result.updated+=v.updated;result.skipped+=v.skipped;result.clubs+=v.clubs;}
+        else if(kind==='valuations')part.forEach(r=>{const id=String(firstField(r,['player_id','transfermarkt_id','tm_id'])||'').trim(),date=String(firstField(r,['date','valuation_date','market_value_date'])||''),value=parseMarketValueMillions(r);if(!id||!value||!isSeason2018Date(date))return;const prev=valuesMap.get(id);if(!prev||date>prev.date)valuesMap.set(id,{value,date});});
+        else if(kind==='appearances')part.forEach(r=>{const date=String(firstField(r,['date','match_date'])||'');if(!isSeason2018Date(date))return;const id=String(firstField(r,['player_id','transfermarkt_id'])||'').trim(),name=String(firstField(r,['player_name','name'])||'');if(!id&&!name)return;const key=id||normName(name),v=statsMap.get(key)||{id,name,apps:0,goals:0,assists:0,minutes:0,yellow:0,red:0};v.apps++;v.goals+=parseNumeric(firstField(r,['goals']))||0;v.assists+=parseNumeric(firstField(r,['assists']))||0;v.minutes+=parseNumeric(firstField(r,['minutes_played','minutes']))||0;v.yellow+=parseNumeric(firstField(r,['yellow_cards']))||0;v.red+=parseNumeric(firstField(r,['red_cards']))||0;statsMap.set(key,v);});
+        else if(kind==='transfers')part.forEach(r=>{const date=String(firstField(r,['transfer_date','date'])||'');if(!isSeason2018Date(date))return;const id=String(firstField(r,['player_id','transfermarkt_id'])||'').trim(),name=String(firstField(r,['player_name','name'])||'');if(!id&&!name)return;const key=id||normName(name),arr=transfersMap.get(key)||[];arr.push({date,from:String(firstField(r,['from_club_name','from_club'])||'Неизвестно'),to:String(firstField(r,['to_club_name','to_club'])||'Неизвестно'),feeEur:parseNumeric(firstField(r,['transfer_fee','fee'])),valueEur:parseNumeric(firstField(r,['market_value_in_eur']))||0,season:'2018/19',source:'Transfermarkt'});transfersMap.set(key,arr);});
+        else if(kind==='clubs'){result.clubs+=importTransfermarktClubs(part);}
+      };
+      const flush=()=>{if(batch.length){consume(batch);batch=[];}};
+      const processRecord=record=>{
+        const line=record.replace(/\r$/,'');if(!line.trim())return;
+        if(!headers){delimiter=(line.match(/;/g)||[]).length>(line.match(/,/g)||[]).length?';':',';headers=parseCSVRecord(line,delimiter).map(h=>h.toLowerCase().trim().replace(/[^a-z0-9_]/g,''));kind=detectCSVKind(headers);return;}
+        const cells=parseCSVRecord(line,delimiter),row={};headers.forEach((h,i)=>row[h]=cells[i]||'');batch.push(row);rows++;
+      };
+      while(true){
+        const {value,done}=await reader.read();buffer+=decoder.decode(value||new Uint8Array(),{stream:!done});
+        let ix;while((ix=buffer.indexOf('\n'))>=0){const record=buffer.slice(0,ix);buffer=buffer.slice(ix+1);processRecord(record);if(batch.length>=3500){flush();if(rows%35000<3500&&status)status.textContent=`${file.name}: обработано ${rows.toLocaleString('ru-RU')} строк…`;}}
+        if(done)break;
+      }
+      if(buffer.trim())processRecord(buffer);flush();
+      let finalMsg='';
+      if(kind==='valuations'){let updated=0,unmatched=0;valuesMap.forEach((v,id)=>{const p=playerByTransfermarktId(id);if(!p){unmatched++;return;}p.value=v.value;p.marketValueDate=v.date;p.marketValueSource='Transfermarkt historical valuation';p.historicalMarketValue={value:v.value,date:v.date,source:'Transfermarkt'};updated++;});finalMsg=`исторические стоимости: ${updated} игроков обновлено, ${unmatched} ID не сопоставлено`;
+      }else if(kind==='appearances'){let matched=0,unmatched=0;statsMap.forEach(v=>{const p=playerByTransfermarktId(v.id,v.name);if(!p){unmatched++;return;}p.historicalStats={...(p.historicalStats||{}),season:'2018/19',source:'Transfermarkt appearances',apps:v.apps,goals:v.goals,assists:v.assists,minutes:v.minutes,yellow:v.yellow,red:v.red};matched++;});finalMsg=`исторические выступления: ${matched} игроков обновлено, ${unmatched} не найдено`;
+      }else if(kind==='transfers'){let matched=0,unmatched=0;transfersMap.forEach((entries,key)=>{const first=entries[0],p=playerByTransfermarktId(key,first?.name);if(!p){unmatched++;return;}p.historicalTransfers=p.historicalTransfers||[];entries.forEach(t=>{if(!p.historicalTransfers.some(x=>x.date===t.date&&x.from===t.from&&x.to===t.to))p.historicalTransfers.push(t);});matched++;});finalMsg=`исторические переходы: ${matched} игроков обновлено, ${unmatched} не найдено`;
+      }else if(kind==='profiles')finalMsg=`профили Transfermarkt: ${result.attached} привязано, ${result.unmatched} без точного совпадения; текущая стоимость из players.csv не применялась к 2018/19`;
+      else if(kind==='clubs')finalMsg=`идентификаторы клубов Transfermarkt: ${result.clubs} записей обработано`;
+      else finalMsg=`составы: +${result.added}, обновлено ${result.updated}, пропущено ${result.skipped}, клубов ${result.clubs}`;
+      save();renderDashboard();if(currentPage==='players')renderPlayers();if(currentPage==='clubs')renderClubs();const message=`${file.name}: ${rows.toLocaleString('ru-RU')} строк · ${finalMsg}.`;if(status)status.textContent=message;toast(message);
+    }catch(err){if(status)status.textContent=`Не удалось импортировать ${file.name}: ${err.message}`;toast('Не удалось прочитать файл.');console.error(err);}
+  }
+  async function importCSVFiles(files){
+    const list=Array.from(files||[]);for(const file of list)await importCSVFile(file);
+  }
+  async function loadTransfermarktSquads(){
+    const btn=$('#loadTransfermarktBtn'),status=$('#importStatus');if(btn)btn.disabled=true;if(status)status.textContent='Подключение к открытому историческому набору…';
+    try{
+      const api='https://api.github.com/repos/ewenme/squads/contents/data/2018';const response=await fetch(api,{headers:{Accept:'application/vnd.github+json'}});if(!response.ok)throw new Error(`GitHub API: ${response.status}`);
+      const files=await response.json();const csvFiles=(Array.isArray(files)?files:[]).filter(f=>f.type==='file'&&/\.csv$/i.test(f.name));if(!csvFiles.length)throw new Error('В каталоге data/2018 не найдены CSV-файлы.');
+      let total={added:0,updated:0,skipped:0,clubs:0},loaded=0,errors=[];
+      for(const file of csvFiles){if(status)status.textContent=`Загружаю ${file.name} · ${loaded+1}/${csvFiles.length}…`;try{const res=await fetch(file.download_url);if(!res.ok)throw new Error(String(res.status));const rows=parseCSV(await res.text());const r=importPlayerRows(rows,'transfermarkt-squad-2018');total.added+=r.added;total.updated+=r.updated;total.skipped+=r.skipped;total.clubs+=r.clubs;loaded++;}catch(err){errors.push(`${file.name}: ${err.message}`);}}
+      if(!loaded)throw new Error(errors.join('; ')||'CSV не удалось загрузить.');save();renderDashboard();if(currentPage==='players')renderPlayers();renderClubs();
+      const msg=`Transfermarkt-derived 2018/19: новых ${total.added}, обновлено ${total.updated}, пропущено ${total.skipped}. Файлов: ${loaded}/${csvFiles.length}.`+(errors.length?` Не загружено: ${errors.length}.`:'');if(status)status.textContent=msg;toast(msg);
+    }catch(err){const msg=`Автозагрузка не удалась: ${err.message}. Можно скачать CSV из репозитория вручную и загрузить через «Импорт CSV».`;if(status)status.textContent=msg;toast('Не удалось подключить историческую базу.');console.error(err);}
+    finally{if(btn)btn.disabled=false;}
+  }
+  function seasonIs2018(row){const raw=firstField(row,['season','season_name','season_start','year','season_year']);if(raw==='')return false;const s=String(raw).toLowerCase().replace(/[–—]/g,'-').replace(/\s/g,'');return s==='2018'||s==='2018/19'||s==='2018-19'||s==='2018/2019'||s==='2018-2019'||s.startsWith('2018/19')||s.startsWith('2018-19');}
+  async function loadMatchdayNightly(){
+    const btn=$('#loadMatchdayBtn'),status=$('#matchdayStatus');if(btn)btn.disabled=true;if(status)status.textContent='Загружаю историческую таблицу выступлений АПЛ…';
+    try{
+      const response=await fetch('https://matchdaynightly.com/api/open?part=squads',{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const payload=await response.json();
+      const rows=Array.isArray(payload)?payload:(payload.data||payload.rows||payload.squads||payload.results||[]);if(!Array.isArray(rows)||!rows.length)throw new Error('Источник не вернул строки состава.');
+      const filtered=rows.filter(r=>seasonIs2018(r));if(!filtered.length)throw new Error('В открытом ответе не распознаны строки сезона 2018/19.');
+      let added=0,updated=0,matched=0;
+      filtered.forEach(r=>{
+        const name=getPlayerName(r);if(!name)return;const clubName=String(firstField(r,['club','club_name','team','team_name']));const club=findWorldClub(clubName);const p=world.players.find(x=>normName(x.name)===normName(name)&&(club?x.clubId===club.id:true));
+        const stats=getStatsFromRow(r);if(p){p.historicalStats={...(p.historicalStats||{}),...stats,season:'2018/19',source:'Matchday Nightly'};matched++;}else{const res=importPlayerRows([r],'matchday-nightly-squads');added+=res.added;updated+=res.updated;}
+      });
+      save();renderDashboard();if(currentPage==='players')renderPlayers();const msg=`АПЛ 2018/19 · строк ${filtered.length}; сопоставлено с базой ${matched}; добавлено ${added}; обновлено ${updated}. Исторические цифры не изменяют статистику новой симуляции.`;if(status)status.textContent=msg;toast('Историческая статистика АПЛ загружена.');
+    }catch(err){const msg=`Не удалось загрузить статистику: ${err.message}. Источник публикует CSV/JSON и требует интернет.`;if(status)status.textContent=msg;toast('Загрузка статистики не удалась.');console.error(err);}
+    finally{if(btn)btn.disabled=false;}
+  }
+  $('#loadTransfermarktBtn').onclick=loadTransfermarktSquads;$('#loadMatchdayBtn').onclick=loadMatchdayNightly;
+  $('#csvImportInput').addEventListener('change',e=>{importCSVFiles(e.target.files);e.target.value='';});$('#quickCsvInput').addEventListener('change',e=>{importCSVFile(e.target.files[0]);e.target.value='';});$('#importQuickBtn').onclick=()=>$('#quickCsvInput').click();
   $('#exportSaveBtn').onclick=()=>{const blob=new Blob([JSON.stringify(world,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`futsim-obsidian-${world.season.replace('/','-')}.json`;a.click();URL.revokeObjectURL(a.href);toast('Резервная копия подготовлена');};
   $('#saveImportInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const parsed=JSON.parse(ev.target.result);if(!parsed.players||!parsed.clubs)throw new Error('bad save');world=parsed;save();setPage(currentPage);toast('Сохранение успешно загружено');}catch(err){toast('Файл сохранения не распознан');}};rd.readAsText(f);});
   $('#resetSaveBtn').onclick=()=>{if(!confirm('Удалить локальный мир и начать заново? Экспортируй резервную копию перед сбросом.'))return;localStorage.removeItem(STORE);world=E.buildInitialWorld();save();setPage('dashboard');toast('Создан новый мир сезона 2018/19');};
