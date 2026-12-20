@@ -77,12 +77,12 @@
  .menu-save-actions button{flex:1}
 }
 
-.main-menu.loading::after{content:'ВОССТАНОВЛЕНИЕ СОХРАНЁННОГО ФУТБОЛЬНОГО МИРА…';position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:rgba(5,9,13,.96);color:#d9edb0;font:800 13px 'Barlow Condensed',sans-serif;letter-spacing:2px;text-align:center;pointer-events:auto}
+.main-menu.loading::after{content:'ГОТОВИМ ФУТБОЛЬНЫЙ МИР…';position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:rgba(5,9,13,.96);color:#d9edb0;font:800 13px 'Barlow Condensed',sans-serif;letter-spacing:2px;text-align:center;pointer-events:auto}
 .main-menu.loading::before{content:'';position:fixed;z-index:1001;left:calc(50% - 13px);top:calc(50% - 44px);width:26px;height:26px;border:2px solid #496044;border-top-color:#c9ff64;border-radius:50%;animation:futsimBootSpin .8s linear infinite;pointer-events:none}
 @keyframes futsimBootSpin{to{transform:rotate(360deg)}}
 
 
-/* v1.4.0 — readability pass: larger type, controls, cards and table rows */
+/* v1.5.0 — readability pass: larger type, controls, cards and table rows */
 :root{--ui-text:14px}
 body{font-size:14px}
 .sidebar{width:270px;flex-basis:270px;padding:25px 17px 20px}
@@ -224,3 +224,19 @@ body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{anim
 .match-event-row.substitution span{color:#a8e5b6}
 .match-event-row.yellow span,.match-event-row.red span{color:#e8bd8c}
 @media(max-width:560px){.recent-match-button{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.match-sub-count{grid-column:1/-1;text-align:right}.match-report-score{gap:7px;padding:14px}.match-report-score b{font-size:13px}.match-report-score strong{font-size:27px}.match-event-row{font-size:12px}}
+
+/* Full club roster: readable groups and clickable player rows. */
+.club-roster-box{min-width:0;}
+.club-roster-summary{margin-bottom:14px;}
+.club-roster-summary h4{margin:0 0 5px;}
+.club-roster-summary p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.45;}
+.squad-role-section{margin-top:16px;}
+.squad-role-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.9rem;}
+.squad-role-heading span{color:var(--muted);font-size:.76rem;}
+.squad-player-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;}
+.squad-player-row>span{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.squad-player-row strong{font-size:.86rem;font-weight:650;}
+.squad-player-row small{color:var(--muted);font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.squad-player-row>b{flex:0 0 auto;font-size:.82rem;color:var(--accent);}
+.squad-player-row:hover{background:var(--panel-hover,rgba(120,130,150,.08));}
+@media(max-width:760px){.club-detail-grid{grid-template-columns:1fr!important}.squad-player-row{padding:11px 2px;}}

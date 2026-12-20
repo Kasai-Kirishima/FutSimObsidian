@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.4.0</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.5.0</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="mainMenu" class="main-menu loading">
+  <div id="mainMenu" class="main-menu">
     <div class="main-menu-shell">
       <div class="main-menu-top">
         <div class="brand-lockup">
@@ -27,7 +27,7 @@
             <button class="main-menu-choice" id="openSavesBtn"><span>02</span><b>СОХРАНЕНИЯ</b><i>↗</i></button>
             <button class="main-menu-choice" id="openSettingsBtn"><span>03</span><b>НАСТРОЙКИ</b><i>↗</i></button>
           </div>
-          <div class="menu-world-foot" id="menuWorldMeta">Загрузка футбольной вселенной…</div>
+          <div class="menu-world-foot" id="menuWorldMeta">Мир не загружен · данные и сохранения откроются после выбора</div>
         </div>
         <div class="menu-decoration" aria-hidden="true"><div class="menu-orbit"></div><div class="menu-ball">◉</div><div class="menu-vertical">2018 — 2019</div></div>
       </section>
@@ -55,7 +55,7 @@
       <section id="menuSaves" class="menu-view">
         <div class="menu-subhead"><button class="menu-back" data-menu-back>← НАЗАД</button><div class="eyebrow">LOCAL SAVE SLOTS</div></div>
         <h2>ТВОИ <span>СОХРАНЕНИЯ</span></h2>
-        <p class="menu-subtitle">Автосохранение работает постоянно. Отдельные слоты позволяют хранить несколько разных миров.</p>
+        <p class="menu-subtitle">Сохранения не загружаются при запуске сайта. Автосохранение и отдельные слоты читаются только после твоего выбора.</p>
         <div id="menuSaveSlots" class="menu-save-slots"></div>
         <div class="menu-autosave-note">Автосохранение и пять слотов хранятся в текущем браузере через IndexedDB. Для переноса на другой компьютер используй экспорт JSON в настройках данных.</div>
       </section>
@@ -86,7 +86,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.4.0</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.5.0</b></div>
       </div>
     </aside>
 
@@ -239,7 +239,7 @@
         <section id="page-settings" class="page">
           <div class="page-intro"><div><div class="eyebrow">DATABASE & PREFERENCES</div><h1>НАСТРОЙКИ <span>И ДАННЫЕ</span></h1><p>Импортируй собственные составы, скачивай резервную копию и управляй сохранением.</p></div><div class="intro-icon">⚙</div></div>
           <div class="settings-grid">
-            <div class="panel settings-card"><div class="eyebrow">PLAYER DATABASE</div><h3>Исторические данные Transfermarkt</h3><p>В мире доступно более 80 чемпионатов разных континентов. Для исторически подтверждённых ростеров 2018/19 загрузи открытые CSV и при желании подключи связанные таблицы Transfermarkt: профили, исторические стоимости, трансферы и выступления. CSV и CSV.GZ поддерживаются.</p><button id="loadTransfermarktBtn" class="btn btn-primary">Загрузить ростеры 2018/19 ↧</button><div class="settings-actions"><label class="btn btn-ghost file-button">Импорт CSV / CSV.GZ<input type="file" id="csvImportInput" accept=".csv,.txt,.gz" multiple hidden></label><a class="text-button" href="data/transfermarkt_import_template.csv" download>Шаблон CSV ↧</a></div><div class="data-downloads"><b>Открытые таблицы Transfermarkt (CC0)</b><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz" target="_blank" rel="noopener">players.csv.gz · профили и ID ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/player_valuations.csv.gz" target="_blank" rel="noopener">player_valuations.csv.gz · история стоимости ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfers.csv.gz" target="_blank" rel="noopener">transfers.csv.gz · история переходов ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/appearances.csv.gz" target="_blank" rel="noopener">appearances.csv.gz · матчи и статистика ↗</a></div><div id="importStatus" class="import-status">Скачай нужные таблицы и выбери их через «Импорт». Большие таблицы могут занимать много памяти; для начала достаточно players и player_valuations.</div></div>
+            <div class="panel settings-card"><div class="eyebrow">PLAYER DATABASE</div><h3>Исторические данные Transfermarkt</h3><p>В мире доступно более 80 чемпионатов разных континентов. Реальные ростеры 2018/19 можно расширить из исторических составов и глобальной базы Transfermarkt-derived: игроки привязываются к клубам по матчам, в которых они действительно выступали. CSV и CSV.GZ поддерживаются.</p><button id="loadTransfermarktBtn" class="btn btn-primary">Загрузить ростеры 2018/19 ↧</button><div class="settings-actions"><label class="btn btn-ghost file-button">Импорт CSV / CSV.GZ<input type="file" id="csvImportInput" accept=".csv,.txt,.gz" multiple hidden></label><a class="text-button" href="data/transfermarkt_import_template.csv" download>Шаблон CSV ↧</a></div><div class="data-downloads"><b>Открытые таблицы Transfermarkt (CC0)</b><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/clubs.csv.gz" target="_blank" rel="noopener">clubs.csv.gz · клубы и ID ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz" target="_blank" rel="noopener">players.csv.gz · профили и ID ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/appearances.csv.gz" target="_blank" rel="noopener">appearances.csv.gz · реальные матчи 2018/19 и статистика ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/player_valuations.csv.gz" target="_blank" rel="noopener">player_valuations.csv.gz · история стоимости ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfers.csv.gz" target="_blank" rel="noopener">transfers.csv.gz · история переходов ↗</a></div><div id="importStatus" class="import-status">Для расширения реальных составов выбери clubs.csv.gz, players.csv.gz и appearances.csv.gz (можно выделить все три сразу — игра сама обработает их в правильной последовательности). По историческим матчам 2018/19 будут добавлены реальные футболисты и привязаны к клубам, где они выступали. Большой файл выступлений обрабатывается потоково.</div></div>
             <div class="panel settings-card"><div class="eyebrow">HISTORICAL PERFORMANCE</div><h3>Фактическая статистика АПЛ 2018/19</h3><p>Дополнительный открытый архив Matchday Nightly позволяет подгрузить реальные матчи футболистов АПЛ: матчи, старты, минуты, голы и карточки. Эти данные сохраняются как историческая справка отдельно от статистики новой симуляции.</p><button id="loadMatchdayBtn" class="btn btn-ghost">Загрузить реальные показатели АПЛ ↧</button><div id="matchdayStatus" class="import-status">Источник: Matchday Nightly · CC BY 4.0</div></div><div class="panel settings-card"><div class="eyebrow">SAVE MANAGEMENT</div><h3>Сохранение мира</h3><p>Автосохранение использует IndexedDB (подходит для большого мирового состава), а также резервный localStorage. Дополнительно доступны пять независимых слотов и перенос через JSON.</p><div class="settings-actions"><button id="exportSaveBtn" class="btn btn-ghost">Экспорт мира ↥</button><label class="btn btn-ghost file-button">Импорт сохранения<input type="file" id="saveImportInput" accept=".json" hidden></label></div><button id="resetSaveBtn" class="danger-link">Сбросить локальный мир</button></div>
             <div class="panel settings-card full-width"><div class="eyebrow">DATA PROVENANCE</div><h3>Источники и происхождение полей</h3><p>Ростеры 2018/19 берутся из исторического набора на основе Transfermarkt. Дополнительный Transfermarkt-derived датасет связывает более 50 000 профилей, исторические рыночные оценки, матчи и переходы через player_id. Важно: current market value из таблицы players относится к текущему срезу источника, поэтому игра не подставляет его в сезон 2018/19; для сезона используются только датированные строки player_valuations за соответствующий период.</p><div class="source-links"><a href="https://github.com/ewenme/squads" target="_blank" rel="noopener">Исторические составы 2018/19 · GitHub ↗</a><a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener">Transfermarkt datasets · GitHub ↗</a><a href="https://matchdaynightly.com/data-license" target="_blank" rel="noopener">Matchday Nightly · CC BY 4.0 ↗</a><a href="https://www.premierleague.com/en/news/1034294/updated-squad-lists-for-201819-premier-league" target="_blank" rel="noopener">Premier League · списки и U21 ↗</a></div></div>
           </div>
