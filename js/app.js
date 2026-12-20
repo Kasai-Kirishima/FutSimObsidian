@@ -167,7 +167,7 @@
       menu.classList.add('loading');
       const meta=$('#menuWorldMeta');if(meta)meta.textContent='Создаю базовый мир…';
       try{
-        // Fast offline world creation only. Large remote datasets are opt-in from Data settings.
+        // Offline world creation: all game data ships inside the project archive.
         await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
         world=E.buildInitialWorld();
         world.realPlayerCount=countRealPlayers();
@@ -433,7 +433,7 @@
     const historicalBlock=h?`<div class="detail-box historical-data-box"><h4>Историческая статистика · ${safe(h.season||'2018/19')}</h4><div class="detail-row"><span>Матчи</span><b>${Number(h.apps||0)}</b></div><div class="detail-row"><span>Голы / ассисты</span><b>${Number(h.goals||0)} / ${Number(h.assists||0)}</b></div><div class="detail-row"><span>Минуты</span><b>${Number(h.minutes||0).toLocaleString('ru-RU')}</b></div><div class="detail-row"><span>Жёлтые / красные</span><b>${Number(h.yellow||0)} / ${Number(h.red||0)}</b></div><div class="detail-row"><span>Источник</span><b>${safe(h.source||'Исторический импорт')}</b></div><small>Эти показатели не входят в статистику текущей симуляции.</small></div>`:'';
     const transfers=[...(p.historicalTransfers||[]).map(t=>({...t,_source:'Transfermarkt'})),...(p.transferHistory||[]).map(t=>({...t,_source:'Симуляция'}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
     const transferBlock=transfers.length?`<div class="detail-box historical-data-box"><h4>История трансферов</h4>${transfers.map(t=>`<div class="detail-row transfer-history-row"><span>${safe(t.date)} · ${safe(t.from)} → ${safe(t.to)}</span><b>${t.feeEur===0?'Свободный переход':t.feeEur?money(t.feeEur/1000000):'Сумма неизвестна'}</b></div>`).join('')}</div>`:'';
-    const body=`<div class="player-modal-top"><div class="player-modal-avatar">${p.avatar?`<img src="${p.avatar}" alt="">`:safe(E.initials(p.name))}</div><div><div class="eyebrow">${sourceLabel}</div><h2>${safe(p.name)}</h2><p>${safe(p.clubName)} · ${safe(p.nationality)} · ${p.age} лет</p>${p.transfermarktId?`<small>Transfermarkt ID: ${safe(p.transfermarktId)} ${p.transfermarktProfileUrl?`· <a href="${safe(p.transfermarktProfileUrl)}" target="_blank" rel="noopener" class="text-button">Профиль источника ↗</a>`:''}</small>`:''}</div><span class="rating-pill">${p.rating} OVR</span></div><div class="player-stat-grid"><div class="player-stat"><b>${p.stats.apps}</b><small>МАТЧИ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${p.stats.goals}</b><small>ГОЛЫ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${p.stats.assists}</b><small>АССИСТЫ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${(p.stats.avgRating||0).toFixed(2)}</b><small>СР. ОЦЕНКА</small></div><div class="player-stat"><b>${p.stats.cleanSheets}</b><small>СУХИЕ МАТЧИ</small></div><div class="player-stat"><b>${money(p.value)}</b><small>РЫНОЧНАЯ СТОИМОСТЬ</small></div><div class="player-stat"><b>${p.potential}</b><small>ПОТЕНЦИАЛ</small></div><div class="player-stat"><b>${p.age<21?'U21':'Senior'}</b><small>ВОЗРАСТНАЯ ГРУППА</small></div></div><div class="detail-box value-source-box"><div class="detail-row"><span>Происхождение стоимости</span><b>${valueSource}</b></div></div><div class="detail-columns"><div class="detail-box"><h4>Параметры</h4><div class="detail-row"><span>Роль в заявке</span><b>${safe(p.squadRole||'Резерв')}</b></div><div class="detail-row"><span>Позиция</span><b>${safe(p.position)}</b></div><div class="detail-row"><span>Доп. позиции</span><b>${safe(p.secondary.join(', ')||'—')}</b></div><div class="detail-row"><span>Стиль</span><b>${safe(p.style)}</b></div>${p.fifaOverall!=null?`<div class="detail-row"><span>FIFA 19 OVR / POT</span><b>${p.fifaOverall} / ${p.fifaPotential??'—'}</b></div>`:''}<div class="detail-row"><span>Рабочая нога</span><b>${safe(p.foot)}</b></div><div class="detail-row"><span>Рост / вес</span><b>${p.height} см / ${p.weight} кг</b></div><div class="detail-row"><span>Зарплата</span><b>€${p.wage.toLocaleString('ru-RU')} / нед.</b></div></div><div class="detail-box"><h4>Состояние и особенности</h4><div class="detail-row"><span>Форма</span><b>${p.form}/100</b></div><div class="detail-row"><span>Мораль</span><b>${p.morale}/100</b></div><div class="detail-row"><span>Усталость</span><b>${p.fatigue}/100</b></div><div class="detail-row"><span>Повреждение</span><b>${safe(p.injury||'Нет')}</b></div><div class="detail-row"><span>Сильные стороны</span><b>${safe(p.strengths.join(', ')||'Не заданы')}</b></div><div class="detail-row"><span>Слабые стороны</span><b>${safe(p.weaknesses.join(', ')||'Не заданы')}</b></div></div></div>${historicalBlock}${transferBlock}`;
+    const body=`<div class="player-modal-top"><div class="player-modal-avatar">${p.avatar?`<img src="${p.avatar}" alt="">`:safe(E.initials(p.name))}</div><div><div class="eyebrow">${sourceLabel}</div><h2>${safe(p.name)}</h2><p>${safe(p.clubName)} · ${safe(p.nationality)} · ${p.age} лет</p>${p.transfermarktId?`<small>Transfermarkt ID: ${safe(p.transfermarktId)}</small>`:''}</div><span class="rating-pill">${p.rating} OVR</span></div><div class="player-stat-grid"><div class="player-stat"><b>${p.stats.apps}</b><small>МАТЧИ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${p.stats.goals}</b><small>ГОЛЫ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${p.stats.assists}</b><small>АССИСТЫ В СИМУЛЯЦИИ</small></div><div class="player-stat"><b>${(p.stats.avgRating||0).toFixed(2)}</b><small>СР. ОЦЕНКА</small></div><div class="player-stat"><b>${p.stats.cleanSheets}</b><small>СУХИЕ МАТЧИ</small></div><div class="player-stat"><b>${money(p.value)}</b><small>РЫНОЧНАЯ СТОИМОСТЬ</small></div><div class="player-stat"><b>${p.potential}</b><small>ПОТЕНЦИАЛ</small></div><div class="player-stat"><b>${p.age<21?'U21':'Senior'}</b><small>ВОЗРАСТНАЯ ГРУППА</small></div></div><div class="detail-box value-source-box"><div class="detail-row"><span>Происхождение стоимости</span><b>${valueSource}</b></div></div><div class="detail-columns"><div class="detail-box"><h4>Параметры</h4><div class="detail-row"><span>Роль в заявке</span><b>${safe(p.squadRole||'Резерв')}</b></div><div class="detail-row"><span>Позиция</span><b>${safe(p.position)}</b></div><div class="detail-row"><span>Доп. позиции</span><b>${safe(p.secondary.join(', ')||'—')}</b></div><div class="detail-row"><span>Стиль</span><b>${safe(p.style)}</b></div>${p.fifaOverall!=null?`<div class="detail-row"><span>FIFA 19 OVR / POT</span><b>${p.fifaOverall} / ${p.fifaPotential??'—'}</b></div>`:''}<div class="detail-row"><span>Рабочая нога</span><b>${safe(p.foot)}</b></div><div class="detail-row"><span>Рост / вес</span><b>${p.height} см / ${p.weight} кг</b></div><div class="detail-row"><span>Зарплата</span><b>€${p.wage.toLocaleString('ru-RU')} / нед.</b></div></div><div class="detail-box"><h4>Состояние и особенности</h4><div class="detail-row"><span>Форма</span><b>${p.form}/100</b></div><div class="detail-row"><span>Мораль</span><b>${p.morale}/100</b></div><div class="detail-row"><span>Усталость</span><b>${p.fatigue}/100</b></div><div class="detail-row"><span>Повреждение</span><b>${safe(p.injury||'Нет')}</b></div><div class="detail-row"><span>Сильные стороны</span><b>${safe(p.strengths.join(', ')||'Не заданы')}</b></div><div class="detail-row"><span>Слабые стороны</span><b>${safe(p.weaknesses.join(', ')||'Не заданы')}</b></div></div></div>${historicalBlock}${transferBlock}`;
     openModal('Профиль футболиста',body,`<button class="btn btn-ghost" id="profileWatchBtn">${p.watching?'Убрать из наблюдения':'Следить за игроком'} ☆</button><button class="btn btn-ghost" id="profileContractsBtn">Контракты ↗</button><button class="btn btn-ghost" id="profileEditBtn">Изменить</button><button class="btn btn-ghost" id="profileCopyBtn">Копировать для Discord</button><button class="btn btn-primary" id="profileCloseBtn">Закрыть</button>`);$('#profileCloseBtn').onclick=closeModal;$('#profileWatchBtn').onclick=()=>{p.watching=!p.watching;save();closeModal();renderPage(currentPage);toast(p.watching?'Добавлен в наблюдение':'Удалён из наблюдения');};$('#profileEditBtn').onclick=()=>editPlayer(p.id);$('#profileContractsBtn').onclick=()=>showContractChoices(p.id);$('#profileCopyBtn').onclick=()=>copyText(playerDiscordText(p));
   }
   function showClubProfile(id){
@@ -847,97 +847,6 @@
     const list=Array.from(files||[]).sort((a,b)=>priority(a.name)-priority(b.name));
     for(const file of list)await importCSVFile(file);
   }
-  async function loadTransfermarktSquads(options={}){
-    if(!world)return {success:false,reason:'no-world'};
-    const silent=!!options.silent,btn=$('#loadTransfermarktBtn'),status=$('#importStatus');if(btn)btn.disabled=true;if(status)status.textContent='Подключение к открытому историческому набору…';
-    try{
-      let csvFiles=[];let listingSource='GitHub API';
-      try{
-        const api='https://api.github.com/repos/ewenme/squads/contents/data/2018';const response=await fetch(api,{headers:{Accept:'application/vnd.github+json'}});if(!response.ok)throw new Error(`GitHub API: ${response.status}`);
-        const files=await response.json();csvFiles=(Array.isArray(files)?files:[]).filter(f=>f.type==='file'&&/\.csv$/i.test(f.name)).map(f=>({name:f.name,download_url:f.download_url}));
-      }catch(apiErr){
-        listingSource='jsDelivr fallback';
-        const response=await fetch('https://data.jsdelivr.com/v1/package/gh/ewenme/squads@master/flat');if(!response.ok)throw new Error(`GitHub API недоступен (${apiErr.message}), jsDelivr: ${response.status}`);
-        const tree=await response.json();csvFiles=(tree.files||[]).filter(f=>/^\/data\/2018\/.*\.csv$/i.test(f.name)).map(f=>({name:f.name.split('/').pop(),download_url:`https://cdn.jsdelivr.net/gh/ewenme/squads@master${f.name}`}));
-      }
-      if(!csvFiles.length)throw new Error('В каталоге исторических составов не найдены CSV-файлы.');
-      let total={added:0,updated:0,skipped:0,clubs:0},loaded=0,errors=[];
-      for(const file of csvFiles){if(status)status.textContent=`Загружаю ${file.name} · ${loaded+1}/${csvFiles.length}…`;try{const res=await fetch(file.download_url);if(!res.ok)throw new Error(String(res.status));const rows=parseCSV(await res.text());const r=importPlayerRows(rows,'transfermarkt-squad-2018');total.added+=r.added;total.updated+=r.updated;total.skipped+=r.skipped;total.clubs+=r.clubs;loaded++;}catch(err){errors.push(`${file.name}: ${err.message}`);}}
-      if(!loaded)throw new Error(errors.join('; ')||'CSV не удалось загрузить.');
-      E.ensureWorldSquads(world);
-      const real=countRealPlayers();world.realPlayerCount=real;world.realPlayerTargetMet=real>=501;
-      world.realRosterSource={name:'ewenme/squads · Transfermarkt-derived',season:'2018/19',files:loaded,listingSource,realPlayers:real,loadedAt:Date.now()};
-      if(!silent){save();renderDashboard();if(currentPage==='players')renderPlayers();renderClubs();}
-      const msg=`Transfermarkt-derived 2018/19: новых ${total.added}, обновлено ${total.updated}, пропущено ${total.skipped}. Файлов: ${loaded}/${csvFiles.length} (${listingSource}). Реальных игроков: ${real}.`+(errors.length?` Не загружено: ${errors.length}.`:'');if(status)status.textContent=msg;if(!silent)toast(msg);
-      return {success:true,...total,files:loaded,realPlayers:real,listingSource};
-    }catch(err){const msg=`Автозагрузка не удалась: ${err.message}. Можно скачать CSV из репозитория вручную и загрузить через «Импорт CSV».`;if(status)status.textContent=msg;if(!silent)toast('Не удалось подключить историческую базу.');console.error(err);return {success:false,reason:err.message};}
-    finally{if(btn)btn.disabled=false;}
-  }
-  async function loadTransfermarktFullDatabase(options={}){
-    if(!world)return {success:false,reason:'no-world'};
-    const btn=$('#loadTransfermarktFullBtn'),status=$('#importStatus');if(btn)btn.disabled=true;
-    const base='https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/';
-    const files=[
-      {name:'clubs.csv.gz',label:'справочник клубов'},
-      {name:'players.csv.gz',label:'профили футболистов (50 000+)'},
-      {name:'appearances.csv.gz',label:'исторические выступления 2018/19'},
-      {name:'player_valuations.csv.gz',label:'исторические рыночные стоимости'},
-      {name:'transfers.csv.gz',label:'исторические трансферы'}
-    ];
-    const loaded=[],errors=[];
-    try{
-      for(let i=0;i<files.length;i++){
-        const item=files[i];if(status)status.textContent=`Transfermarkt Global · ${i+1}/${files.length}: ${item.label}…`;
-        try{
-          const response=await fetch(base+item.name,{cache:'force-cache'});if(!response.ok)throw new Error(`HTTP ${response.status}`);
-          const fileLike={name:item.name,stream:()=>response.body};
-          const result=await importCSVFile(fileLike,{silent:true});if(!result?.success)throw new Error(result?.error||'Ошибка импорта');
-          loaded.push(item.name);
-        }catch(err){errors.push(`${item.name}: ${err.message}`);if(item.name==='players.csv.gz')throw err;}
-      }
-      const real=countRealPlayers();world.realPlayerCount=real;world.realPlayerTargetMet=real>=501;
-      world.transfermarktFullSource={name:'dcaribou/transfermarkt-datasets',loadedFiles:loaded.slice(),errors:errors.slice(),snapshot:'2026-07-06',realPlayers:real,loadedAt:Date.now()};
-      E.ensureWorldSquads(world);save();prepareWorldUI();renderDashboard();renderPlayers();renderClubs();
-      const msg=`Transfermarkt Global: файлов ${loaded.length}/5 · реальных профилей ${real.toLocaleString('ru-RU')} · ${real>=501?'цель 500+ достигнута':'нужно подключить резерв FIFA 19'}.`+(errors.length?` Ошибки: ${errors.join(' | ')}`:'');if(status)status.textContent=msg;if(!options.silent)toast(msg);
-      return {success:loaded.includes('players.csv.gz'),loaded,errors,realPlayers:real};
-    }catch(err){const msg=`Глобальная база Transfermarkt не завершила загрузку: ${err.message}. Можно импортировать CSV/GZIP вручную.`;if(status)status.textContent=msg;if(!options.silent)toast('Не удалось загрузить глобальную базу Transfermarkt.');return {success:false,reason:err.message,loaded,errors};}
-    finally{if(btn)btn.disabled=false;}
-  }
-  function seasonIs2018(row){const raw=firstField(row,['season','season_name','season_start','year','season_year']);if(raw==='')return false;const s=String(raw).toLowerCase().replace(/[–—]/g,'-').replace(/\s/g,'');return s==='2018'||s==='2018/19'||s==='2018-19'||s==='2018/2019'||s==='2018-2019'||s.startsWith('2018/19')||s.startsWith('2018-19');}
-  async function loadFifa19Dataset(options={}){
-    if(!world)return {success:false,reason:'no-world'};
-    const btn=$('#loadFifa19Btn'),status=$('#importStatus');if(btn)btn.disabled=true;if(status)status.textContent='Подключаю исторический датасет FIFA 19 (18 000+ записей)…';
-    const urls=['https://raw.githubusercontent.com/dennymarcels/FIFA2019CompletePlayerDataset/master/data.csv','https://cdn.jsdelivr.net/gh/dennymarcels/FIFA2019CompletePlayerDataset@master/data.csv','https://raw.githubusercontent.com/yubialam/FIFA-19-complete-player-dataset/main/data.csv'];
-    try{
-      let csv='',used='';let lastError='';
-      for(const url of urls){try{const response=await fetch(url,{cache:'force-cache'});if(!response.ok)throw new Error(`HTTP ${response.status}`);csv=await response.text();if(csv.length<100000)throw new Error('CSV слишком мал');used=url;break;}catch(err){lastError=err.message;}}
-      if(!csv)throw new Error(lastError||'Источник FIFA 19 не ответил');
-      const rows=parseCSV(csv);if(rows.length<500)throw new Error(`В файле обнаружено только ${rows.length} строк`);
-      const normalized=rows.map(r=>({...r,player_name:r.name||r.longname||r.player_name,position:r.position||r.player_positions,club_name:r.club||r.club_name,nationality:r.nationality,market_value:r.value||r.value_eur,overall:r.overall,potential:r.potential}));
-      const result=importPlayerRows(normalized,'fifa19');
-      world.fifa19Source={name:'FIFA 19 Complete Player Dataset',rows:rows.length,added:result.added,updated:result.updated,url:used,loadedAt:Date.now()};
-      E.ensureWorldSquads(world);save();prepareWorldUI();
-      const real=countRealPlayers();world.realPlayerCount=real;world.realPlayerTargetMet=real>=501;
-      const msg=`FIFA 19: строк ${rows.length.toLocaleString('ru-RU')}, добавлено ${result.added.toLocaleString('ru-RU')}, обновлено ${result.updated.toLocaleString('ru-RU')}. Реальных футболистов в текущей базе: ${real.toLocaleString('ru-RU')} из 501 требуемых.`;if(status)status.textContent=msg;if(!options.silent)toast(msg);renderDashboard();if(currentPage==='players')renderPlayers();if(currentPage==='clubs')renderClubs();return {success:true,rows:rows.length,...result,real};
-    }catch(err){const msg=`FIFA 19 не удалось загрузить автоматически: ${err.message}. Скачай data.csv по ссылке FIFA 19 и импортируй через «Импорт CSV».`;if(status)status.textContent=msg;if(!options.silent)toast('Не удалось загрузить FIFA 19');console.error(err);return {success:false,reason:err.message};}
-    finally{if(btn)btn.disabled=false;}
-  }
-  async function loadMatchdayNightly(){
-    const btn=$('#loadMatchdayBtn'),status=$('#matchdayStatus');if(btn)btn.disabled=true;if(status)status.textContent='Загружаю историческую таблицу выступлений АПЛ…';
-    try{
-      const response=await fetch('https://matchdaynightly.com/api/open?part=squads',{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);const payload=await response.json();
-      const rows=Array.isArray(payload)?payload:(payload.data||payload.rows||payload.squads||payload.results||[]);if(!Array.isArray(rows)||!rows.length)throw new Error('Источник не вернул строки состава.');
-      const filtered=rows.filter(r=>seasonIs2018(r));if(!filtered.length)throw new Error('В открытом ответе не распознаны строки сезона 2018/19.');
-      let added=0,updated=0,matched=0;
-      filtered.forEach(r=>{
-        const name=getPlayerName(r);if(!name)return;const clubName=String(firstField(r,['club','club_name','team','team_name']));const club=findWorldClub(clubName);const p=world.players.find(x=>normName(x.name)===normName(name)&&(club?x.clubId===club.id:true));
-        const stats=getStatsFromRow(r);if(p){p.historicalStats={...(p.historicalStats||{}),...stats,season:'2018/19',source:'Matchday Nightly'};matched++;}else{const res=importPlayerRows([r],'matchday-nightly-squads');added+=res.added;updated+=res.updated;}
-      });
-      save();renderDashboard();if(currentPage==='players')renderPlayers();const msg=`АПЛ 2018/19 · строк ${filtered.length}; сопоставлено с базой ${matched}; добавлено ${added}; обновлено ${updated}. Исторические цифры не изменяют статистику новой симуляции.`;if(status)status.textContent=msg;toast('Историческая статистика АПЛ загружена.');
-    }catch(err){const msg=`Не удалось загрузить статистику: ${err.message}. Источник публикует CSV/JSON и требует интернет.`;if(status)status.textContent=msg;toast('Загрузка статистики не удалась.');console.error(err);}
-    finally{if(btn)btn.disabled=false;}
-  }
-  $('#loadTransfermarktBtn').onclick=async()=>{await loadTransfermarktSquads();if(countRealPlayers()<501){const full=await loadTransfermarktFullDatabase();if(!full.success||countRealPlayers()<501){toast('Transfermarkt не достиг 501 профиля — подключаю резервную базу FIFA 19.');await loadFifa19Dataset();}}};if($('#loadTransfermarktFullBtn'))$('#loadTransfermarktFullBtn').onclick=()=>loadTransfermarktFullDatabase();$('#loadFifa19Btn').onclick=()=>loadFifa19Dataset();$('#loadMatchdayBtn').onclick=loadMatchdayNightly;
   $('#csvImportInput').addEventListener('change',e=>{importCSVFiles(e.target.files);e.target.value='';});$('#quickCsvInput').addEventListener('change',e=>{importCSVFile(e.target.files[0]);e.target.value='';});$('#importQuickBtn').onclick=()=>$('#quickCsvInput').click();
   $('#exportSaveBtn').onclick=()=>{const blob=new Blob([JSON.stringify(world,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`futsim-obsidian-${world.season.replace('/','-')}.json`;a.click();URL.revokeObjectURL(a.href);toast('Резервная копия подготовлена');};
   $('#saveImportInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{try{const parsed=JSON.parse(ev.target.result);if(!parsed.players||!parsed.clubs)throw new Error('bad save');world=E.migrateWorld(parsed);prepareWorldUI();save();hideMainMenu();setPage('simulation');toast('Сохранение успешно загружено');}catch(err){toast('Файл сохранения не распознан');}};rd.readAsText(f);});

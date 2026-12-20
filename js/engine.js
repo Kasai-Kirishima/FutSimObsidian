@@ -283,7 +283,8 @@ window.FO_ENGINE = (() => {
     return 25;
   }
   function updateSquadRoles(world,clubId){
-    const squad=world.players.filter(p=>p.clubId===clubId&&!p.isRetired).sort((a,b)=>(b.rating+(b.potential-b.rating)*.08)-(a.rating+(a.potential-a.rating)*.08));
+    // Use the existing per-club index instead of scanning every player for every club.
+    const squad=(getSquadIndex(world).get(clubId)||[]).filter(p=>!p.isRetired).sort((a,b)=>(b.rating+(b.potential-b.rating)*.08)-(a.rating+(a.potential-a.rating)*.08));
     squad.forEach((p,i)=>{
       if(!p.squadRoleManual){
         if(p.age<20&&i>=17)p.squadRole='Молодёжь';
