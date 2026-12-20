@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.12</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.13</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
           <div class="brand-mark">FO</div>
           <div><div class="brand-name">FUTSIM <span>OBSIDIAN</span></div><div class="brand-sub">WORLD FOOTBALL SIMULATOR</div></div>
         </div>
-        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.12</div>
+        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.13</div>
       </div>
       <section id="menuHome" class="menu-view active">
         <div class="menu-hero">
@@ -90,7 +90,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.12</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.13</b></div>
       </div>
     </aside>
 
@@ -153,25 +153,26 @@
         </section>
 
         <section id="page-simulation" class="page active">
-          <div class="page-intro"><div><div class="eyebrow">MATCHDAY CONTROL CENTER</div><h1>СИМУЛЯЦИЯ <span>СЕЗОНА</span></h1><p>Симулируй одну лигу или весь мировой календарь. Тактика, составы, финансы, усталость, форма и погода влияют на результат.</p></div><div class="intro-icon">◉</div></div>
+          <div class="page-intro"><div><h1>СИМУЛЯЦИЯ <span>СЕЗОНА</span></h1></div></div>
           <div class="simulation-layout">
             <div class="panel sim-config">
-              <div class="panel-head"><div><div class="eyebrow">01 / CONFIGURATION</div><h3>Параметры симуляции</h3></div><span class="muted-label">WORLD ENGINE v1.6</span></div>
+              <div class="panel-head"><h3>Параметры симуляции</h3></div>
               <label class="field-label">Соревнование</label><select id="simLeague" class="form-control"></select>
-              <div class="two-fields"><div><label class="field-label">Тип запуска</label><select id="simDepth" class="form-control"><option value="round">Один тур</option><option value="half">Половина сезона</option><option value="season" selected>Полный сезон</option></select></div><div><label class="field-label">Сложность случайных событий</label><select id="simChaos" class="form-control"><option value="low">Низкая</option><option value="normal" selected>Реалистичная</option><option value="high">Высокая</option></select></div></div>
+              <div class="two-fields"><div><label class="field-label">Объём симуляции</label><select id="simDepth" class="form-control"><option value="round">Один тур</option><option value="half">Половина сезона</option><option value="season" selected>До конца сезона</option></select></div><div><label class="field-label">Случайные события</label><select id="simChaos" class="form-control"><option value="low">Редко</option><option value="normal" selected>Обычно</option><option value="high">Часто</option></select></div></div>
+              <div class="sim-stop-control"><label class="sim-stop-toggle"><input type="checkbox" id="simStopPointEnabled"><span>Остановить на выбранном туре</span></label><span id="simStopPointLabel">Неделя</span><input id="simStopPoint" class="form-control" type="number" min="1" max="46" value="1" disabled></div>
               <div class="switch-row"><div><b>Учитывать погоду</b><small>Дождь, снег, ветер и температура</small></div><label class="switch"><input type="checkbox" id="weatherToggle" checked><span></span></label></div>
               <div class="switch-row"><div><b>Учитывать усталость и травмы</b><small>Ротация, восстановление, риск повреждений</small></div><label class="switch"><input type="checkbox" id="fatigueToggle" checked><span></span></label></div>
               <div class="switch-row"><div><b>Учитывать тренерскую тактику</b><small>Схема, стиль и игровая философия</small></div><label class="switch"><input type="checkbox" id="tacticsToggle" checked><span></span></label></div>
               <div class="switch-row"><div><b>Включить медиа-события</b><small>Пресса, соцсети и реакция болельщиков</small></div><label class="switch"><input type="checkbox" id="mediaToggle" checked><span></span></label></div>
               <button id="runSimulationBtn" class="btn btn-primary btn-wide">Запустить симуляцию <span>▶</span></button>
-              <div class="sim-warning">Результаты генерируются игровым движком. Рейтинги и игровые значения не являются официальной статистикой реального сезона.</div>
+              
             </div>
             <div class="sim-side-col">
-              <div class="panel sim-context"><div class="panel-head"><div><div class="eyebrow">02 / MATCH CONTEXT</div><h3>Контекст турнира</h3></div><span class="context-mark">◎</span></div><div id="simLeagueInfo"></div></div>
-              <div class="panel recent-results"><div class="panel-head"><div><div class="eyebrow">LAST SIMULATIONS</div><h3>Последние результаты</h3></div><button class="text-button" data-go="tables">Таблицы ↗</button></div><div id="recentResults"></div></div>
+              <div class="panel sim-context"><div class="panel-head"><h3>Контекст турнира</h3></div><div id="simLeagueInfo"></div></div>
+              <div class="panel recent-results"><div class="panel-head"><h3>Последние результаты</h3><button class="text-button" data-go="tables">Таблицы</button></div><div id="recentResults"></div></div>
             </div>
           </div>
-          <div id="simulationProgress" class="panel progress-panel hidden"><div class="progress-top"><div><div class="eyebrow">SIMULATION ENGINE</div><h3 id="progressTitle">Подготовка матча...</h3></div><b id="progressPercent">0%</b></div><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div><p id="progressStatus" class="progress-status">Загрузка составов и тактических схем</p><div id="progressLog" class="progress-log"></div><div class="progress-footer"><button id="cancelSimulationBtn" class="btn btn-ghost hidden" type="button">Остановить после текущего тура</button><button id="nextSeasonBtn" class="btn btn-primary hidden">Перейти к следующему сезону <span>↗</span></button></div></div>
+          <div id="simulationProgress" class="panel progress-panel hidden"><div class="progress-top"><h3 id="progressTitle">Подготовка матча...</h3><b id="progressPercent">0%</b></div><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div><p id="progressStatus" class="progress-status">Загрузка составов и тактических схем</p><div id="progressLog" class="progress-log"></div><div class="progress-footer"><button id="cancelSimulationBtn" class="btn btn-ghost hidden" type="button">Остановить после текущего тура</button><button id="nextSeasonBtn" class="btn btn-primary hidden">Перейти к следующему сезону <span>↗</span></button></div></div>
         </section>
 <section id="page-players" class="page">
           <div class="page-intro"><div><div class="eyebrow">GLOBAL PLAYER DATABASE</div><h1>ФУТБОЛИСТЫ <span id="playersHeadingCount">—</span></h1><p>Профили, игровые рейтинги, сезонная статистика, стоимость и наблюдение за игроками.</p></div><button class="btn btn-primary" id="addPlayerPageBtn">＋ Добавить игрока</button></div>
@@ -217,7 +218,7 @@
 
         <section id="page-draws" class="page">
           <div class="page-intro"><div><div class="eyebrow">DRAW CEREMONY CENTER</div><h1>ЖЕРЕБЬЁВКИ <span>ТУРНИРОВ</span></h1><p>Отдельный архив жеребьёвок: квалификации, групповые этапы и плей-офф. Все пары формируются симуляцией и сохраняются в истории.</p></div><div class="intro-icon">⚽</div></div>
-          <div class="panel draw-toolbar"><select id="drawSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="drawTypeFilter" class="form-control"><option value="all">Все жеребьёвки</option><option value="club">Клубные турниры</option><option value="club-qualification">Квалификации клубов</option><option value="national-qualification">Квалификации сборных</option><option value="national-final">Финальные турниры сборных</option></select><input id="drawSearch" class="form-control" placeholder="Найти турнир или команду..."><button id="copyDrawListBtn" class="btn btn-ghost">Копировать архив</button></div>
+          <div class="panel draw-toolbar"><select id="drawSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="drawTypeFilter" class="form-control"><option value="all">Все жеребьёвки</option><option value="club">Клубный плей-офф</option><option value="club-groups">Группы клубных турниров</option><option value="club-qualification">Квалификации клубов</option><option value="national-qualification">Квалификации сборных</option><option value="national-groups">Группы сборных</option><option value="national-final">Плей-офф сборных</option></select><input id="drawSearch" class="form-control" placeholder="Найти турнир или команду..."><button id="copyDrawListBtn" class="btn btn-ghost">Копировать архив</button></div>
           <div class="draw-layout"><div id="drawEventList" class="draw-event-list"></div><div id="drawDetail" class="panel draw-detail-panel"></div></div>
         </section>
         <section id="page-national-teams" class="page">

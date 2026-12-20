@@ -376,3 +376,43 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
 
 #cancelSimulationBtn{margin-right:auto}
 @media(max-width:620px){.progress-footer{gap:8px;flex-wrap:wrap}.progress-footer .btn{flex:1 1 auto}}
+
+/* v1.6.13 — compact UI, chosen stop point, clear group tables */
+.page-intro p,.page-intro .eyebrow,.page-intro .intro-icon,
+#page-simulation .panel-head .eyebrow,#page-simulation .muted-label,
+#page-simulation .context-mark,#progressLog,.draw-big-ball,.draw-event-icon,.draw-event-arrow,
+#page-simulation .switch-row small{display:none!important}
+.page-intro{margin-bottom:16px;padding-bottom:8px}
+#page-simulation .page-intro h1{margin:0}
+#page-simulation .sim-config,#page-simulation .sim-context,#page-simulation .recent-results{box-shadow:none}
+#page-simulation .panel-head{margin-bottom:14px}
+.sim-stop-control{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(76px,104px);gap:10px;align-items:center;margin:14px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sim-stop-toggle{display:flex;align-items:center;gap:9px;min-width:0;font-size:12px;color:var(--text);cursor:pointer}
+.sim-stop-toggle input{accent-color:var(--gold);width:16px;height:16px;flex:0 0 auto}
+#simStopPointLabel{font-size:11px;color:var(--muted)}
+#simStopPoint{height:38px;min-width:76px;text-align:center}
+#page-simulation .switch-row{padding:9px 0}
+#page-simulation .progress-log{display:none!important}
+.draw-group-table{display:grid;gap:0;padding:3px 10px 9px}
+.draw-group-table-head,.draw-group-table-row{display:grid;grid-template-columns:minmax(0,1fr) 34px 34px;gap:6px;align-items:center;padding:7px 2px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);font-size:11px}
+.draw-group-table-head{font-size:8px;letter-spacing:.07em;color:var(--muted)}
+.draw-group-table-row b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.draw-group-table-row span,.draw-group-table-row strong{text-align:center}
+.draw-group-table-row strong{color:var(--gold)}
+.draw-event-card{grid-template-columns:minmax(0,1fr);padding:12px}
+.draw-event-copy{gap:5px}
+.draw-event-copy em{font-size:10px}
+.draw-detail-top{align-items:flex-start}
+.draw-detail-top p,.draw-format-note{display:none!important}
+.draw-detail-panel{box-shadow:none}
+@media(max-width:650px){.sim-stop-control{grid-template-columns:minmax(0,1fr) auto 80px}.sim-stop-toggle{font-size:11px}}
+
+.competition-groups-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:15px 0}
+.competition-group-card{background:var(--bg2);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.competition-group-card h4{margin:0;padding:10px 12px;background:var(--panel2);color:var(--gold);font:700 12px 'Barlow Condensed';letter-spacing:.1em}
+.competition-group-table{padding:2px 10px 8px}
+.competition-group-row{display:grid;grid-template-columns:minmax(0,1fr) 30px 30px;gap:6px;padding:7px 1px;border-bottom:1px solid var(--line);font-size:11px}
+.competition-group-row b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.competition-group-row span,.competition-group-row strong{text-align:center}
+.competition-group-row strong{color:var(--gold)}
+.competition-group-row.head{font-size:8px;color:var(--muted);letter-spacing:.06em}
