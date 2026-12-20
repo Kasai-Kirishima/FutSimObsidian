@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.5.0</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.3</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -34,10 +34,10 @@
       <section id="menuModes" class="menu-view">
         <div class="menu-subhead"><button class="menu-back" data-menu-back>← НАЗАД</button><div class="eyebrow">CHOOSE YOUR GAME MODE</div></div>
         <h2>НАЧАТЬ <span>ИГРУ</span></h2>
-        <p class="menu-subtitle">Выбери, как будешь жить в футбольном мире.</p>
+        <p class="menu-subtitle">Запусти единую симуляцию всех лиг и турниров футбольного мира.</p>
         <div class="menu-mode-grid">
           <button class="menu-mode-card" id="launchWorldMode"><div class="menu-mode-icon">◉</div><small>GLOBAL SIMULATION</small><b>Симуляция всего мира</b><span>Запускай туры и сезоны всех доступных лиг, следи за мировым рынком и турнирами.</span><i>НАЧАТЬ РЕЖИМ ↗</i></button>
-          <button class="menu-mode-card" id="launchCareerMode"><div class="menu-mode-icon">♙</div><small>PLAYER CAREER</small><b>Карьера футболиста</b><span>Создай игрока, выбирай контракты и проходи путь от молодёжки до мировой звезды.</span><i>СОЗДАТЬ ИГРОКА ↗</i></button>
+          
         </div>
         <button class="menu-continue" id="continueWorldBtn">Продолжить текущую вселенную →</button>
       </section>
@@ -48,7 +48,7 @@
         <div class="menu-settings-grid">
           <div class="menu-setting-row"><div><b>Размер интерфейса</b><small>Увеличивает текст, панели и элементы управления.</small></div><select id="menuUiScale"><option value="normal">Стандартный</option><option value="large" selected>Крупный</option></select></div>
           <div class="menu-setting-row"><div><b>Анимации</b><small>Плавные переходы и анимация загрузки симуляции.</small></div><select id="menuAnimations"><option value="on">Включены</option><option value="off">Уменьшить</option></select></div>
-          <div class="menu-setting-row"><div><b>Автосохранение</b><small>Мир автоматически записывается в браузер.</small></div><strong class="setting-on">ВКЛЮЧЕНО</strong></div>
+          <div class="menu-setting-row"><div><b>Тема оформления</b><small>Тёмная, светлая или графитовая палитра.</small></div><select id="menuTheme"><option value="dark">Obsidian Dark</option><option value="light">Light</option><option value="graphite">Graphite</option></select></div><div class="menu-setting-row"><div><b>Автосохранение</b><small>Мир автоматически записывается в браузер.</small></div><strong class="setting-on">ВКЛЮЧЕНО</strong></div>
         </div>
         <button class="btn btn-ghost" id="openDataSettingsBtn">Дополнительные настройки и импорт данных ↗</button>
       </section>
@@ -69,10 +69,10 @@
       </div>
       <div class="sidebar-season"><span class="live-dot"></span><span>SEASON DATABASE</span><b>2018/19</b></div>
       <nav id="mainNav" class="main-nav">
-        <button class="nav-item active" data-page="dashboard"><span class="nav-symbol">◈</span> Главная</button>
+        
         <div class="nav-label">ВСЕЛЕННАЯ</div>
-        <button class="nav-item" data-page="simulation"><span class="nav-symbol">◉</span> Симуляция</button>
-        <button class="nav-item" data-page="career"><span class="nav-symbol">♙</span> Карьера игрока</button>
+        <button class="nav-item active" data-page="simulation"><span class="nav-symbol">◉</span> Симуляция</button>
+        
         <button class="nav-item" data-page="players"><span class="nav-symbol">♟</span> Футболисты <em id="navPlayersCount">0</em></button>
         <button class="nav-item" data-page="clubs"><span class="nav-symbol">▦</span> Клубы и лиги</button>
         <div class="nav-label">СЕЗОН</div>
@@ -86,7 +86,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.5.0</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.3</b></div>
       </div>
     </aside>
 
@@ -102,13 +102,13 @@
       </header>
 
       <div class="content-wrap">
-        <section id="page-dashboard" class="page active">
+        <section id="page-dashboard" class="page">
           <div class="hero-panel">
             <div class="hero-copy">
               <div class="eyebrow"><span class="eyebrow-line"></span> FOOTBALL SIMULATION ENGINE</div>
               <h1>ТВОЯ ИСТОРИЯ<br><span>НАЧИНАЕТСЯ ЗДЕСЬ.</span></h1>
-              <p>Симулируй единый футбольный мир сезона 2018/19: клубы разных континентов, чемпионаты, трансферы, молодёжные команды и карьеры футболистов.</p>
-              <div class="hero-actions"><button class="btn btn-primary" data-go="simulation">Открыть симуляцию <span>↗</span></button><button class="btn btn-ghost" data-go="career">Создать карьеру <span>＋</span></button></div>
+              <p>Симулируй единый футбольный мир сезона 2018/19: клубы разных континентов, чемпионаты, трансферы, молодёжные команды и развитие футболистов.</p>
+              <div class="hero-actions"><button class="btn btn-primary" data-go="simulation">Открыть симуляцию <span>↗</span></button></div>
               <div class="hero-footnote"><span class="tiny-check">✓</span> Сохранение в браузере · Игровая база расширяется импортом</div>
             </div>
             <div class="hero-art" aria-hidden="true">
@@ -128,7 +128,7 @@
               <div class="panel-head"><div><div class="eyebrow">START A NEW JOURNEY</div><h3>Выбери свой путь</h3></div><span class="panel-index">A / B</span></div>
               <div class="mode-cards">
                 <button class="mode-card" data-go="simulation"><div class="mode-icon">◉</div><div class="mode-tag">MANAGER MODE</div><h4>Режим симуляции</h4><p>Выбирай лигу, контролируй клубы, проводи туры или целые сезоны.</p><span class="mode-link">ОТКРЫТЬ РЕЖИМ <b>↗</b></span></button>
-                <button class="mode-card" data-go="career"><div class="mode-icon">♙</div><div class="mode-tag">PLAYER CAREER</div><h4>Карьера футболиста</h4><p>Создай персонажа, получай контракты и прокладывай путь к вершине.</p><span class="mode-link">СОЗДАТЬ ИГРОКА <b>↗</b></span></button>
+                
               </div>
             </div>
             <div class="panel news-panel">
@@ -148,11 +148,11 @@
           </div>
         </section>
 
-        <section id="page-simulation" class="page">
+        <section id="page-simulation" class="page active">
           <div class="page-intro"><div><div class="eyebrow">MATCHDAY CONTROL CENTER</div><h1>СИМУЛЯЦИЯ <span>СЕЗОНА</span></h1><p>Симулируй одну лигу или весь мировой календарь. Тактика, составы, финансы, усталость, форма и погода влияют на результат.</p></div><div class="intro-icon">◉</div></div>
           <div class="simulation-layout">
             <div class="panel sim-config">
-              <div class="panel-head"><div><div class="eyebrow">01 / CONFIGURATION</div><h3>Параметры симуляции</h3></div><span class="muted-label">ENGINE v0.9</span></div>
+              <div class="panel-head"><div><div class="eyebrow">01 / CONFIGURATION</div><h3>Параметры симуляции</h3></div><span class="muted-label">WORLD ENGINE v1.6</span></div>
               <label class="field-label">Соревнование</label><select id="simLeague" class="form-control"></select>
               <div class="two-fields"><div><label class="field-label">Тип запуска</label><select id="simDepth" class="form-control"><option value="round">Один тур</option><option value="half">Половина сезона</option><option value="season" selected>Полный сезон</option></select></div><div><label class="field-label">Сложность случайных событий</label><select id="simChaos" class="form-control"><option value="low">Низкая</option><option value="normal" selected>Реалистичная</option><option value="high">Высокая</option></select></div></div>
               <div class="switch-row"><div><b>Учитывать погоду</b><small>Дождь, снег, ветер и температура</small></div><label class="switch"><input type="checkbox" id="weatherToggle" checked><span></span></label></div>
@@ -169,15 +169,7 @@
           </div>
           <div id="simulationProgress" class="panel progress-panel hidden"><div class="progress-top"><div><div class="eyebrow">SIMULATION ENGINE</div><h3 id="progressTitle">Подготовка матча...</h3></div><b id="progressPercent">0%</b></div><div class="progress-track"><div id="progressBar" class="progress-bar"></div></div><p id="progressStatus" class="progress-status">Загрузка составов и тактических схем</p><div id="progressLog" class="progress-log"></div><div class="progress-footer"><button id="nextSeasonBtn" class="btn btn-primary hidden">Перейти к следующему сезону <span>↗</span></button></div></div>
         </section>
-
-        <section id="page-career" class="page">
-          <div class="page-intro"><div><div class="eyebrow">FROM ACADEMY TO LEGEND</div><h1>КАРЬЕРА <span>ИГРОКА</span></h1><p>Создай собственного футболиста и начни путь с молодёжной команды, любительского клуба или предложения профессионального клуба.</p></div><div class="intro-icon">♙</div></div>
-          <div id="careerLanding" class="career-landing panel"><div class="career-visual"><div class="career-silhouette">♙</div><div class="career-orbit"></div></div><div class="career-landing-copy"><div class="eyebrow">YOUR CAREER. YOUR RULES.</div><h2>Каждая легенда<br>с чего-то начинается.</h2><p>Настрой возраст, позицию, рабочую ногу, сильные и слабые стороны. Движок рассчитает стартовый уровень и подберёт подходящие контракты.</p><div class="hero-actions"><button class="btn btn-primary" id="createCareerBtn">Создать футболиста <span>＋</span></button><button class="btn btn-ghost" id="randomCareerBtn">Случайный персонаж <span>⤨</span></button></div></div></div>
-          <div id="careerActive" class="hidden"></div>
-          <div class="panel career-how"><div class="panel-head"><div><div class="eyebrow">CAREER LOOP</div><h3>Как устроен путь футболиста</h3></div></div><div class="career-steps"><div><b>01</b><strong>Создание</strong><small>Параметры, стиль и особенности</small></div><div><b>02</b><strong>Контракты</strong><small>Клубы под уровень и возраст</small></div><div><b>03</b><strong>Развитие</strong><small>Матчи, тренировки и новые позиции</small></div><div><b>04</b><strong>Трансферы</strong><small>Выбор следующего шага карьеры</small></div></div></div>
-        </section>
-
-        <section id="page-players" class="page">
+<section id="page-players" class="page">
           <div class="page-intro"><div><div class="eyebrow">GLOBAL PLAYER DATABASE</div><h1>ФУТБОЛИСТЫ <span id="playersHeadingCount">—</span></h1><p>Профили, игровые рейтинги, сезонная статистика, стоимость и наблюдение за игроками.</p></div><button class="btn btn-primary" id="addPlayerPageBtn">＋ Добавить игрока</button></div>
           <div class="panel player-filter-panel">
             <div class="player-filter-grid">
@@ -208,13 +200,13 @@
         <section id="page-transfers" class="page">
           <div class="page-intro"><div><div class="eyebrow">TRANSFER MARKET</div><h1>ТРАНСФЕРЫ <span>И КОНТРАКТЫ</span></h1><p>Все сделки и предложения. Фильтруй рынок по рейтингу, стоимости и направлению перехода.</p></div><div class="intro-icon">⇄</div></div>
           <div class="stat-grid compact-stats" id="transferStats"></div>
-          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option></select><select id="transferStatus" class="form-control"><option value="all">Любой статус</option><option value="completed">Завершённые</option><option value="offer">Предложения</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать офферы</button></div>
+          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option></select><select id="transferStatus" class="form-control"><option value="all">Любой статус</option><option value="completed">Завершённые</option><option value="offer">Предложения</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать офферы</button><button id="closeTransferWindowBtn" class="btn btn-primary">Завершить летнее окно</button></div>
           <div class="panel table-panel"><div class="table-toolbar"><span id="transferSummary">ТРАНСФЕРНАЯ ЛЕНТА</span><span class="muted-label">СДЕЛКИ И ПРЕДЛОЖЕНИЯ</span></div><div id="transferList" class="transfer-list"></div></div>
         </section>
 
         <section id="page-tables" class="page">
           <div class="page-intro"><div><div class="eyebrow">COMPETITION CENTER</div><h1>ТУРНИРНЫЕ <span>ТАБЛИЦЫ</span></h1><p>Положение команд, бомбардиры, ассистенты, средние оценки и статистика вратарей.</p></div><div class="intro-icon">≋</div></div>
-          <div class="panel table-controls"><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option></select></div>
+          <div class="panel table-controls"><select id="tableCompetitionSelect" class="form-control"><option value="all">Все турниры · обзор</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option></select></div>
           <div class="panel standings-panel"><div class="panel-head"><div><div class="eyebrow">CURRENT SEASON</div><h3 id="tableTitle">Турнирная таблица</h3></div><span class="muted-label" id="tableSubtitle">2018/19</span></div><div class="table-scroll"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></div>
           <div class="panel recent-results"><div class="panel-head"><div><div class="eyebrow">MATCH CENTER</div><h3>Последние результаты</h3></div></div><div id="matchResultsList"></div></div>
         </section>
@@ -222,7 +214,7 @@
         <section id="page-awards" class="page">
           <div class="page-intro"><div><div class="eyebrow">HONOURS & LEGACY</div><h1>ТРОФЕИ <span>И НАГРАДЫ</span></h1><p>История международных титулов, команд сезона и индивидуальных наград симуляционного мира.</p></div><div class="intro-icon">✧</div></div>
           <div class="trophy-hero panel"><div class="trophy-big">♜</div><div><div class="eyebrow">SEASON HONOURS</div><h2>Новые легенды<br>пишут историю.</h2><p id="awardsSeasonText">Награды появятся после завершения первого сезона.</p></div></div>
-          <div class="award-grid" id="awardGrid"></div>
+          <div class="panel filter-panel awards-filter"><select id="awardSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="awardTypeFilter" class="form-control"><option value="all">Все награды</option></select><select id="awardCompetitionFilter" class="form-control"><option value="all">Все соревнования</option></select></div><div class="award-grid" id="awardGrid"></div>
           <div class="panel awards-history"><div class="panel-head"><div><div class="eyebrow">HALL OF FAME</div><h3>Международные трофеи</h3></div></div><div id="trophyHistory" class="trophy-history"></div></div>
         </section>
 
@@ -238,10 +230,10 @@
 
         <section id="page-settings" class="page">
           <div class="page-intro"><div><div class="eyebrow">DATABASE & PREFERENCES</div><h1>НАСТРОЙКИ <span>И ДАННЫЕ</span></h1><p>Импортируй собственные составы, скачивай резервную копию и управляй сохранением.</p></div><div class="intro-icon">⚙</div></div>
-          <div class="settings-grid">
-            <div class="panel settings-card"><div class="eyebrow">PLAYER DATABASE</div><h3>Исторические данные Transfermarkt</h3><p>В мире доступно более 80 чемпионатов разных континентов. Реальные ростеры 2018/19 можно расширить из исторических составов и глобальной базы Transfermarkt-derived: игроки привязываются к клубам по матчам, в которых они действительно выступали. CSV и CSV.GZ поддерживаются.</p><button id="loadTransfermarktBtn" class="btn btn-primary">Загрузить ростеры 2018/19 ↧</button><div class="settings-actions"><label class="btn btn-ghost file-button">Импорт CSV / CSV.GZ<input type="file" id="csvImportInput" accept=".csv,.txt,.gz" multiple hidden></label><a class="text-button" href="data/transfermarkt_import_template.csv" download>Шаблон CSV ↧</a></div><div class="data-downloads"><b>Открытые таблицы Transfermarkt (CC0)</b><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/clubs.csv.gz" target="_blank" rel="noopener">clubs.csv.gz · клубы и ID ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz" target="_blank" rel="noopener">players.csv.gz · профили и ID ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/appearances.csv.gz" target="_blank" rel="noopener">appearances.csv.gz · реальные матчи 2018/19 и статистика ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/player_valuations.csv.gz" target="_blank" rel="noopener">player_valuations.csv.gz · история стоимости ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfers.csv.gz" target="_blank" rel="noopener">transfers.csv.gz · история переходов ↗</a></div><div id="importStatus" class="import-status">Для расширения реальных составов выбери clubs.csv.gz, players.csv.gz и appearances.csv.gz (можно выделить все три сразу — игра сама обработает их в правильной последовательности). По историческим матчам 2018/19 будут добавлены реальные футболисты и привязаны к клубам, где они выступали. Большой файл выступлений обрабатывается потоково.</div></div>
-            <div class="panel settings-card"><div class="eyebrow">HISTORICAL PERFORMANCE</div><h3>Фактическая статистика АПЛ 2018/19</h3><p>Дополнительный открытый архив Matchday Nightly позволяет подгрузить реальные матчи футболистов АПЛ: матчи, старты, минуты, голы и карточки. Эти данные сохраняются как историческая справка отдельно от статистики новой симуляции.</p><button id="loadMatchdayBtn" class="btn btn-ghost">Загрузить реальные показатели АПЛ ↧</button><div id="matchdayStatus" class="import-status">Источник: Matchday Nightly · CC BY 4.0</div></div><div class="panel settings-card"><div class="eyebrow">SAVE MANAGEMENT</div><h3>Сохранение мира</h3><p>Автосохранение использует IndexedDB (подходит для большого мирового состава), а также резервный localStorage. Дополнительно доступны пять независимых слотов и перенос через JSON.</p><div class="settings-actions"><button id="exportSaveBtn" class="btn btn-ghost">Экспорт мира ↥</button><label class="btn btn-ghost file-button">Импорт сохранения<input type="file" id="saveImportInput" accept=".json" hidden></label></div><button id="resetSaveBtn" class="danger-link">Сбросить локальный мир</button></div>
-            <div class="panel settings-card full-width"><div class="eyebrow">DATA PROVENANCE</div><h3>Источники и происхождение полей</h3><p>Ростеры 2018/19 берутся из исторического набора на основе Transfermarkt. Дополнительный Transfermarkt-derived датасет связывает более 50 000 профилей, исторические рыночные оценки, матчи и переходы через player_id. Важно: current market value из таблицы players относится к текущему срезу источника, поэтому игра не подставляет его в сезон 2018/19; для сезона используются только датированные строки player_valuations за соответствующий период.</p><div class="source-links"><a href="https://github.com/ewenme/squads" target="_blank" rel="noopener">Исторические составы 2018/19 · GitHub ↗</a><a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener">Transfermarkt datasets · GitHub ↗</a><a href="https://matchdaynightly.com/data-license" target="_blank" rel="noopener">Matchday Nightly · CC BY 4.0 ↗</a><a href="https://www.premierleague.com/en/news/1034294/updated-squad-lists-for-201819-premier-league" target="_blank" rel="noopener">Premier League · списки и U21 ↗</a></div></div>
+          <div class="settings-grid"><div class="panel settings-card"><div class="eyebrow">APPEARANCE</div><h3>Тема оформления</h3><select id="settingsTheme" class="form-control"><option value="dark">Obsidian Dark</option><option value="light">Light</option><option value="graphite">Graphite</option></select><p>Тема применяется сразу и сохраняется отдельно от мира.</p></div>
+            <div class="panel settings-card"><div class="eyebrow">PLAYER DATABASE</div><h3>Исторические данные Transfermarkt</h3><p>В мире доступно более 80 чемпионатов разных континентов. Реальные ростеры 2018/19 можно расширить из исторических составов и глобальной базы Transfermarkt-derived: игроки привязываются к клубам по матчам, в которых они действительно выступали. CSV и CSV.GZ поддерживаются.</p><button id="loadTransfermarktFullBtn" class="btn btn-primary">Загрузить глобальную базу Transfermarkt · 50 000+ ↧</button><button id="loadTransfermarktBtn" class="btn btn-ghost">Загрузить исторические ростеры Transfermarkt 2018/19 ↧</button><button id="loadFifa19Btn" class="btn btn-ghost">Резервная база FIFA 19 · 18 000+ игроков ↧</button><div class="settings-actions"><label class="btn btn-ghost file-button">Импорт CSV / CSV.GZ<input type="file" id="csvImportInput" accept=".csv,.txt,.gz" multiple hidden></label><a class="text-button" href="data/transfermarkt_import_template.csv" download>Шаблон CSV ↧</a></div><div class="data-downloads"><b>Открытые таблицы Transfermarkt (CC0)</b><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/clubs.csv.gz" target="_blank" rel="noopener">clubs.csv.gz · клубы и ID ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/players.csv.gz" target="_blank" rel="noopener">players.csv.gz · профили и ID ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/appearances.csv.gz" target="_blank" rel="noopener">appearances.csv.gz · реальные матчи 2018/19 и статистика ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/player_valuations.csv.gz" target="_blank" rel="noopener">player_valuations.csv.gz · история стоимости ↗</a><a href="https://pub-e682421888d945d684bcae8890b0ec20.r2.dev/data/transfers.csv.gz" target="_blank" rel="noopener">transfers.csv.gz · история переходов ↗</a></div><div id="importStatus" class="import-status">Полная загрузка Transfermarkt использует clubs.csv.gz, players.csv.gz, appearances.csv.gz, player_valuations.csv.gz и transfers.csv.gz. Профили создаются без подстановки нынешнего клуба в 2018/19; исторические выступления привязывают игрока к фактическому клубу сезона. Большой файл выступлений обрабатывается потоково. Резервный импорт FIFA 19 запускается только при недостатке Transfermarkt-профилей.</div></div>
+            <div class="panel settings-card"><div class="eyebrow">HISTORICAL PERFORMANCE</div><h3>Фактическая статистика АПЛ 2018/19</h3><p>Дополнительный открытый архив Matchday Nightly позволяет подгрузить реальные матчи футболистов АПЛ: матчи, старты, минуты, голы и карточки. Эти данные сохраняются как историческая справка отдельно от статистики новой симуляции.</p><button id="loadMatchdayBtn" class="btn btn-ghost">Загрузить реальные показатели АПЛ ↧</button><div id="matchdayStatus" class="import-status">Источник: Matchday Nightly · CC BY 4.0</div></div><div class="panel settings-card"><div class="eyebrow">SAVE MANAGEMENT</div><h3>Сохранение мира</h3><p>Автосохранение использует IndexedDB (подходит для большого мирового состава), а также резервный localStorage. Дополнительно доступны пять независимых слотов и перенос через JSON.</p><div class="settings-actions"><button id="exportSaveBtn" class="btn btn-ghost">Экспорт мира ↥</button><button id="copyWorldDiscordBtn" class="btn btn-ghost">Копировать сводку для Discord</button><label class="btn btn-ghost file-button">Импорт сохранения<input type="file" id="saveImportInput" accept=".json" hidden></label></div><button id="resetSaveBtn" class="danger-link">Сбросить локальный мир</button></div>
+            <div class="panel settings-card full-width"><div class="eyebrow">DATA PROVENANCE</div><h3>Источники и происхождение полей</h3><p>Ростеры 2018/19 берутся из исторического набора на основе Transfermarkt. Дополнительный Transfermarkt-derived датасет связывает более 50 000 профилей, исторические рыночные оценки, матчи и переходы через player_id. Важно: current market value из таблицы players относится к текущему срезу источника, поэтому игра не подставляет его в сезон 2018/19; для сезона используются только датированные строки player_valuations за соответствующий период.</p><div class="source-links"><a href="https://github.com/ewenme/squads" target="_blank" rel="noopener">Исторические составы Transfermarkt 2018/19 · GitHub ↗</a><a href="https://raw.githubusercontent.com/dennymarcels/FIFA2019CompletePlayerDataset/master/data.csv" target="_blank" rel="noopener">FIFA 19 · исходный CSV игроков ↗</a><a href="https://github.com/dcaribou/transfermarkt-datasets" target="_blank" rel="noopener">Transfermarkt datasets · GitHub ↗</a><a href="https://matchdaynightly.com/data-license" target="_blank" rel="noopener">Matchday Nightly · CC BY 4.0 ↗</a><a href="https://www.premierleague.com/en/news/1034294/updated-squad-lists-for-201819-premier-league" target="_blank" rel="noopener">Premier League · списки и U21 ↗</a></div></div>
           </div>
         </section>
       </div>
