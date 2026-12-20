@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.7</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.11</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
           <div class="brand-mark">FO</div>
           <div><div class="brand-name">FUTSIM <span>OBSIDIAN</span></div><div class="brand-sub">WORLD FOOTBALL SIMULATOR</div></div>
         </div>
-        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b></div>
+        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.11</div>
       </div>
       <section id="menuHome" class="menu-view active">
         <div class="menu-hero">
@@ -48,7 +48,7 @@
         <div class="menu-settings-grid">
           <div class="menu-setting-row"><div><b>Размер интерфейса</b><small>Увеличивает текст, панели и элементы управления.</small></div><select id="menuUiScale"><option value="normal">Стандартный</option><option value="large" selected>Крупный</option></select></div>
           <div class="menu-setting-row"><div><b>Анимации</b><small>Плавные переходы и анимация загрузки симуляции.</small></div><select id="menuAnimations"><option value="on">Включены</option><option value="off">Уменьшить</option></select></div>
-          <div class="menu-setting-row"><div><b>Тема оформления</b><small>Тёмная, светлая или графитовая палитра.</small></div><select id="menuTheme"><option value="dark">Obsidian Dark</option><option value="light">Light</option><option value="graphite">Graphite</option></select></div><div class="menu-setting-row"><div><b>Автосохранение</b><small>Мир автоматически записывается в браузер.</small></div><strong class="setting-on">ВКЛЮЧЕНО</strong></div>
+          <div class="menu-setting-row"><div><b>Тема оформления</b><small>16 цветовых схем: от светлой ледяной до золотой, океанской и неоновой.</small></div><select id="menuTheme"><option value="dark">Obsidian Dark</option><option value="light">Light</option><option value="graphite">Graphite</option><option value="midnight">Midnight Blue</option><option value="emerald">Emerald Night</option><option value="crimson">Crimson</option><option value="amber">Amber</option><option value="arctic">Arctic Ice</option><option value="violet">Violet Night</option><option value="forest">Forest Green</option><option value="mono">Monochrome</option><option value="gold">Royal Gold</option><option value="ocean">Deep Ocean</option><option value="sunset">Sunset</option><option value="neon">Neon Pulse</option><option value="rose">Rose Noir</option></select></div><div class="menu-setting-row"><div><b>Автосохранение</b><small>Мир автоматически записывается в браузер.</small></div><strong class="setting-on">ВКЛЮЧЕНО</strong></div>
         </div>
         <button class="btn btn-ghost" id="openDataSettingsBtn">Дополнительные настройки и импорт данных ↗</button>
       </section>
@@ -74,10 +74,14 @@
         <button class="nav-item active" data-page="simulation"><span class="nav-symbol">◉</span> Симуляция</button>
         
         <button class="nav-item" data-page="players"><span class="nav-symbol">♟</span> Футболисты <em id="navPlayersCount">0</em></button>
-        <button class="nav-item" data-page="clubs"><span class="nav-symbol">▦</span> Клубы и лиги</button>
+        <button class="nav-item" data-page="clubs"><span class="nav-symbol">▦</span> Клубы</button>
         <div class="nav-label">СЕЗОН</div>
         <button class="nav-item" data-page="transfers"><span class="nav-symbol">⇄</span> Трансферы</button>
         <button class="nav-item" data-page="tables"><span class="nav-symbol">≋</span> Турнирные таблицы</button>
+        <div class="nav-label">МЕЖДУНАРОДНОЕ</div>
+        <button class="nav-item" data-page="draws"><span class="nav-symbol">⚽</span> Жеребьёвки</button>
+        <button class="nav-item" data-page="national-teams"><span class="nav-symbol">⚑</span> Сборные</button>
+        <button class="nav-item" data-page="coefficients"><span class="nav-symbol">▤</span> Коэффициенты</button>
         <button class="nav-item" data-page="awards"><span class="nav-symbol">✧</span> Трофеи и награды</button>
         <div class="nav-label">МЕДИА</div>
         <button class="nav-item" data-page="news"><span class="nav-symbol">▤</span> Новости и соцсети</button>
@@ -86,7 +90,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.7</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.11</b></div>
       </div>
     </aside>
 
@@ -141,7 +145,7 @@
             <div class="panel-head"><div><div class="eyebrow">QUICK ACCESS</div><h3>Быстрый доступ</h3></div><span class="muted-label">ВСЁ ПОД КОНТРОЛЕМ</span></div>
             <div class="quick-links">
               <button data-go="players"><span>♟</span><b>База игроков</b><small>Поиск и профили</small><i>↗</i></button>
-              <button data-go="clubs"><span>▦</span><b>Клубы и лиги</b><small>Команды и турниры</small><i>↗</i></button>
+              <button data-go="clubs"><span>▦</span><b>Клубы</b><small>Команды футбольного мира</small><i>↗</i></button>
               <button data-go="transfers"><span>⇄</span><b>Рынок трансферов</b><small>Сделки и предложения</small><i>↗</i></button>
               <button data-go="watchlist"><span>☆</span><b>Наблюдение</b><small>Избранные игроки</small><i>↗</i></button>
             </div>
@@ -184,31 +188,48 @@
               <div class="filter-field"><label>РАБОЧАЯ НОГА</label><select id="playerFootFilter" class="form-control"><option value="all">Любая</option><option>Правая</option><option>Левая</option><option>Амбидекстер</option></select></div>
               <div class="filter-field"><label>СОРТИРОВКА</label><select id="playerSort" class="form-control"><option value="rating">Рейтинг: высокий</option><option value="value">Стоимость: высокая</option><option value="age">Возраст: младший</option><option value="name">Имя: А–Я</option><option value="potential">Потенциал: высокий</option></select></div>
             </div>
-            <div class="filter-actions"><button id="resetPlayerFilters" class="text-button">Сбросить фильтры ↺</button><span id="playerFilterCount" class="muted-label"></span></div>
+            <div class="filter-actions"><button id="resetPlayerFilters" class="text-button">Сбросить фильтры ↺</button><button id="copyPlayerPageBtn" class="btn btn-ghost">Копировать страницу</button><span id="playerFilterCount" class="muted-label"></span></div>
           </div>
           <div class="table-panel panel"><div class="table-toolbar"><span id="playerListSummary">ФУТБОЛИСТЫ · 0</span><button class="text-button" id="importQuickBtn">Импорт CSV ↥</button></div><div class="table-scroll"><table class="data-table"><thead><tr><th>ФУТБОЛИСТ</th><th>КЛУБ</th><th>ВОЗР.</th><th>ПОЗ.</th><th>РЕЙТ.</th><th>СТОИМОСТЬ</th><th>МАТЧИ</th><th>Г · А</th><th></th></tr></thead><tbody id="playersTableBody"></tbody></table></div><div class="table-footer"><span id="playerPaginationLabel">Показано 0</span><div class="pagination"><button id="playersPrev">←</button><button id="playersNext">→</button></div></div></div>
         </section>
 
         <section id="page-clubs" class="page">
-          <div class="page-intro"><div><div class="eyebrow">CLUBS & COMPETITIONS</div><h1>КЛУБЫ <span>И ЛИГИ</span></h1><p>Клубы сезона 2018/19, тренеры, игровые стили и список соревнований.</p></div><div class="intro-icon">▦</div></div>
-          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="clubSearch" class="form-control" placeholder="Найти клуб..."></div><select id="clubLeagueFilter" class="form-control"><option value="all">Все лиги</option></select><select id="clubSort" class="form-control"><option value="power">Сила клуба</option><option value="name">Название</option></select></div>
+          <div class="page-intro"><div><div class="eyebrow">CLUB DATABASE</div><h1>КЛУБЫ</h1><p>База клубов мира, составы, тренеры, игровые стили и бюджеты.</p></div><div class="intro-icon">▦</div></div>
+          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="clubSearch" class="form-control" placeholder="Найти клуб..."></div><select id="clubLeagueFilter" class="form-control"><option value="all">Все клубы</option></select><select id="clubSort" class="form-control"><option value="power">Сила клуба</option><option value="name">Название</option></select><button id="copyClubListBtn" class="btn btn-ghost">Копировать список</button></div>
           <div id="clubGrid" class="club-grid"></div><div id="clubGridMore" class="club-grid-more"></div>
-          <div class="panel competitions-panel"><div class="panel-head"><div><div class="eyebrow">GLOBAL COMPETITIONS</div><h3>Международные турниры</h3></div><span class="muted-label">КЛУБЫ И СБОРНЫЕ</span></div><div id="internationalTournaments" class="tournament-grid"></div></div>
-          <div class="panel coefficients-panel"><div class="panel-head"><div><div class="eyebrow">CONTINENTAL RANKING</div><h3>Коэффициенты футбольных ассоциаций</h3></div><span class="muted-label">РЕЙТИНГ МИРА</span></div><p class="muted-description">Очки стран меняются после континентальных клубных турниров. Они влияют на порядок квалификации в следующие сезоны.</p><div class="table-scroll"><table class="data-table"><thead><tr><th>#</th><th>СТРАНА</th><th>КОНФЕДЕРАЦИЯ</th><th>КОЭФФИЦИЕНТ</th><th>КЛУБЫ</th></tr></thead><tbody id="coefficientTable"></tbody></table></div></div>
         </section>
 
         <section id="page-transfers" class="page">
           <div class="page-intro"><div><div class="eyebrow">TRANSFER MARKET</div><h1>ТРАНСФЕРЫ <span>И КОНТРАКТЫ</span></h1><p>Все сделки и предложения. Фильтруй рынок по рейтингу, стоимости и направлению перехода.</p></div><div class="intro-icon">⇄</div></div>
           <div class="stat-grid compact-stats" id="transferStats"></div>
-          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option></select><select id="transferStatus" class="form-control"><option value="completed" selected>Только состоявшиеся</option><option value="offer">Интересы клубов / предложения</option><option value="all">Все: сделки и интересы</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать офферы</button><button id="closeTransferWindowBtn" class="btn btn-primary">Завершить летнее окно</button></div>
+          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option></select><select id="transferStatus" class="form-control"><option value="completed" selected>Только состоявшиеся</option><option value="offer">Интересы клубов / предложения</option><option value="all">Все: сделки и интересы</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать предложения</button><button id="copyTransfersBtn" class="btn btn-ghost">Копировать список</button><button id="closeTransferWindowBtn" class="btn btn-primary">Завершить летнее окно</button></div>
           <div id="transferWindowStatus" class="panel transfer-window-status"></div><div class="panel table-panel"><div class="table-toolbar"><span id="transferSummary">СОСТОЯВШИЕСЯ ПЕРЕХОДЫ</span><span class="muted-label">СДЕЛКИ И ПРЕДЛОЖЕНИЯ</span></div><div id="transferList" class="transfer-list"></div></div>
         </section>
 
         <section id="page-tables" class="page">
           <div class="page-intro"><div><div class="eyebrow">COMPETITION CENTER</div><h1>ТУРНИРНЫЕ <span>ТАБЛИЦЫ</span></h1><p>Положение команд, бомбардиры, ассистенты, средние оценки и статистика вратарей.</p></div><div class="intro-icon">≋</div></div>
-          <div class="panel table-controls"><select id="tableCompetitionSelect" class="form-control"><option value="all">Все турниры · обзор</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option></select></div>
+          <div class="panel table-controls"><select id="tableCategorySelect" class="form-control"><option value="all">Все соревнования</option><option value="leagues">Лиги</option><option value="cups">Кубки</option><option value="national">Сборные</option><option value="international-clubs">Международные клубные</option></select><select id="tableSeasonSelect" class="form-control"><option value="2018/19">Сезон 2018/19</option></select><select id="tableCompetitionSelect" class="form-control"><option value="all">Все турниры · обзор</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option><option value="matches">Матчи выбранного турнира</option></select><button id="copyTableBtn" class="btn btn-ghost">Копировать таблицу</button></div>
+          <div id="competitionDetails" class="panel competition-details hidden"></div>
           <div class="panel standings-panel"><div class="panel-head"><div><div class="eyebrow">CURRENT SEASON</div><h3 id="tableTitle">Турнирная таблица</h3></div><span class="muted-label" id="tableSubtitle">2018/19</span></div><div class="table-scroll"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></div>
           <div class="panel recent-results"><div class="panel-head"><div><div class="eyebrow">MATCH CENTER</div><h3>Последние результаты</h3></div></div><div id="matchResultsList"></div></div>
+        </section>
+
+
+        <section id="page-draws" class="page">
+          <div class="page-intro"><div><div class="eyebrow">DRAW CEREMONY CENTER</div><h1>ЖЕРЕБЬЁВКИ <span>ТУРНИРОВ</span></h1><p>Отдельный архив жеребьёвок: квалификации, групповые этапы и плей-офф. Все пары формируются симуляцией и сохраняются в истории.</p></div><div class="intro-icon">⚽</div></div>
+          <div class="panel draw-toolbar"><select id="drawSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="drawTypeFilter" class="form-control"><option value="all">Все жеребьёвки</option><option value="club">Клубные турниры</option><option value="club-qualification">Квалификации клубов</option><option value="national-qualification">Квалификации сборных</option><option value="national-final">Финальные турниры сборных</option></select><input id="drawSearch" class="form-control" placeholder="Найти турнир или команду..."><button id="copyDrawListBtn" class="btn btn-ghost">Копировать архив</button></div>
+          <div class="draw-layout"><div id="drawEventList" class="draw-event-list"></div><div id="drawDetail" class="panel draw-detail-panel"></div></div>
+        </section>
+        <section id="page-national-teams" class="page">
+          <div class="page-intro"><div><div class="eyebrow">NATIONAL TEAM DATABASE</div><h1>СБОРНЫЕ <span>МИРА</span></h1><p>Составы национальных команд, глубина по позициям и сила сборной на основе футболистов текущего мира.</p></div><div class="intro-icon">⚑</div></div>
+          <div class="panel national-toolbar"><input id="nationalTeamSearch" class="form-control" placeholder="Найти сборную..."><select id="nationalRegionFilter" class="form-control"><option value="all">Все регионы</option><option>Европа</option><option>Африка</option><option>Южная Америка</option><option>Северная Америка</option><option>Азия</option><option>Океания</option></select><button id="copyNationalTeamsBtn" class="btn btn-ghost">Копировать сборные</button></div>
+          <div class="national-team-layout"><div id="nationalTeamList" class="national-team-list"></div><div id="nationalTeamDetail" class="panel national-team-detail"></div></div>
+        </section>
+        <section id="page-coefficients" class="page">
+          <div class="page-intro"><div><div class="eyebrow">CONTINENTAL RANKINGS</div><h1>ТАБЛИЦА <span>КОЭФФИЦИЕНТОВ</span></h1><p>Коэффициенты стран и клубов обновляются по результатам международных соревнований.</p></div><div class="intro-icon">▤</div></div>
+          <div class="coefficient-tabs"><button class="coefficient-tab active" data-coefficient-tab="countries">Страны</button><button class="coefficient-tab" data-coefficient-tab="clubs">Клубы</button><button id="copyCoefficientsBtn" class="btn btn-ghost">Копировать таблицу</button></div>
+          <div id="coefficientSummary" class="stat-grid compact-stats"></div>
+          <div class="panel coefficient-table-panel"><div class="table-scroll"><table class="data-table coefficient-table"><thead id="coefficientHead"></thead><tbody id="coefficientBody"></tbody></table></div></div>
         </section>
 
         <section id="page-awards" class="page">
@@ -221,16 +242,13 @@
             <button class="award-tab" data-award-tab="international-clubs"><span>◈</span><b>МЕЖДУНАРОДНЫЕ КЛУБНЫЕ</b><small>Континентальные турниры</small></button>
           </div>
           <section id="awardBeastPanel" class="beast-panel">
-            <div class="beast-hero panel"><div class="beast-hero-mark">♛</div><div class="beast-hero-copy"><div class="eyebrow">THE BEAST · WORLD FOOTBALL AWARDS</div><h2>THE BEAST</h2><p>Самые сильные выступления сезона. Открывай места по одному — от тридцатого претендента до мирового победителя.</p><small id="beastSeasonCaption">Церемония появится после завершения мирового сезона.</small></div><div class="beast-hero-seal">30<br><small>ТОП</small></div></div>
-            <div class="panel beast-ceremony-panel">
-              <div class="beast-controls"><div class="beast-select-wrap"><label for="beastSeasonSelect">СЕЗОН</label><select id="beastSeasonSelect" class="form-control"><option>2018/19</option></select></div><div class="beast-select-wrap beast-category-wrap"><label for="beastCategory">НОМИНАЦИЯ</label><select id="beastCategory" class="form-control"><option value="best_player">Лучший игрок мира</option></select></div><button id="beastRevealBtn" class="btn btn-primary beast-reveal-btn">Начать церемонию</button></div>
-              <div class="beast-progress"><div class="beast-progress-track"><div id="beastProgressBar" class="beast-progress-fill"></div></div><span id="beastProgressText">0 / 30 открыто</span></div>
-              <div id="beastWinner" class="beast-winner"></div>
-              <div id="beastRanking" class="beast-ranking"><div class="beast-empty">Выбери номинацию и начни церемонию.</div></div>
+            <div class="beast-launch-panel panel">
+              <div class="beast-launch-art"><span class="beast-launch-crown">♛</span><span class="beast-launch-orbit orbit-a"></span><span class="beast-launch-orbit orbit-b"></span><span class="beast-launch-glow"></span><b>THE<br>BEAST</b></div>
+              <div class="beast-launch-copy"><div class="eyebrow">WORLD FOOTBALL AWARDS</div><h2>THE BEAST</h2><p>Большая церемония мировых футбольных наград. Отдельный экран, крупные карточки футболистов, места с 30-го до победителя и символическая команда сезона.</p><div class="beast-launch-meta"><span>7 НОМИНАЦИЙ</span><span>30 ПРЕТЕНДЕНТОВ</span><span>11 ИГРОКОВ КОМАНДЫ МИРА</span></div><button id="openBeastScreen" class="btn btn-primary beast-open-btn">Открыть церемонию <span>↗</span></button><small id="beastTeaserCaption">Церемония станет доступна после завершения мирового сезона.</small></div>
             </div>
           </section>
           <section id="awardArchivePanel" class="award-archive hidden">
-            <div class="panel filter-panel awards-filter"><select id="awardSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="awardTypeFilter" class="form-control"><option value="all">Все награды</option></select><select id="awardCompetitionFilter" class="form-control"><option value="all">Все соревнования</option></select></div>
+            <div class="panel filter-panel awards-filter"><select id="awardSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="awardTypeFilter" class="form-control"><option value="all">Все награды</option></select><select id="awardCompetitionFilter" class="form-control"><option value="all">Все соревнования</option></select><button id="copyAwardsArchiveBtn" class="btn btn-ghost">Копировать архив</button></div>
             <div class="trophy-hero panel"><div class="trophy-big">♜</div><div><div class="eyebrow">SEASON HONOURS</div><h2>История победителей.</h2><p id="awardsSeasonText">Здесь хранятся победители завершённых соревнований.</p></div></div>
             <div class="award-grid" id="awardGrid"></div>
             <div class="panel awards-history"><div class="panel-head"><div><div class="eyebrow">HALL OF FAME</div><h3 id="trophyHistoryTitle">История трофеев</h3></div></div><div id="trophyHistory" class="trophy-history"></div></div>
@@ -253,22 +271,18 @@
             <div class="panel settings-card">
               <div class="eyebrow">APPEARANCE</div>
               <h3>Тема оформления</h3>
-              <select id="settingsTheme" class="form-control">
-                <option value="dark">Obsidian Dark</option>
-                <option value="light">Light</option>
-                <option value="graphite">Graphite</option>
-              </select>
-              <p>Тема применяется сразу и сохраняется отдельно от мира.</p>
+              <select id="settingsTheme" class="form-control"><option value="dark">Obsidian Dark</option><option value="light">Light</option><option value="graphite">Graphite</option><option value="midnight">Midnight Blue</option><option value="emerald">Emerald Night</option><option value="crimson">Crimson</option><option value="amber">Amber</option><option value="arctic">Arctic Ice</option><option value="violet">Violet Night</option><option value="forest">Forest Green</option><option value="mono">Monochrome</option><option value="gold">Royal Gold</option><option value="ocean">Deep Ocean</option><option value="sunset">Sunset</option><option value="neon">Neon Pulse</option><option value="rose">Rose Noir</option></select>
+              <p>Тема применяется сразу и сохраняется отдельно от мира. Доступно 16 цветовых схем.</p>
             </div>
             <div class="panel settings-card">
               <div class="eyebrow">OFFLINE PLAYER DATABASE</div>
               <h3>Встроенная база футболистов</h3>
-              <p>Игровые данные подключаются из файлов этого проекта. Во время игры нет запросов к GitHub, CDN, Transfermarkt, FIFA или сторонним API. Дополнительные составы можно импортировать только из файлов на компьютере.</p>
+              <p>Игровые данные подключаются из файлов этого проекта. Во время игры нет запросов к GitHub, CDN или сторонним API. Дополнительные составы можно импортировать только из файлов на компьютере.</p>
               <div class="settings-actions">
                 <label class="btn btn-ghost file-button">Импорт CSV / CSV.GZ<input type="file" id="csvImportInput" accept=".csv,.txt,.gz" multiple hidden></label>
                 <a class="text-button" href="data/transfermarkt_import_template.csv" download>Локальный шаблон CSV ↧</a>
               </div>
-              <div id="importStatus" class="import-status">Офлайн-режим активен. Встроенные клубы, лиги, игроки и игровая логика находятся в архиве проекта.</div>
+              <div id="settingsWorldSummary" class="settings-world-summary"></div><div id="importStatus" class="import-status">Офлайн-режим активен. Встроенные клубы, лиги, игроки и игровая логика находятся в архиве проекта.</div>
             </div>
             <div class="panel settings-card full-width">
               <div class="eyebrow">LOCAL DATA ONLY</div>
@@ -280,11 +294,11 @@
               <h3>Сохранение мира</h3>
               <p>Автосохранение использует IndexedDB, а также резервный localStorage. Доступны пять независимых слотов и перенос через JSON.</p>
               <div class="settings-actions">
-                <button id="exportSaveBtn" class="btn btn-ghost">Экспорт мира ↥</button>
+                <button id="exportSaveBtn" class="btn btn-ghost">Экспорт мира ↥</button><button id="exportPlayersCsvBtn" class="btn btn-ghost">Экспорт базы игроков CSV ↥</button>
                 <button id="copyWorldDiscordBtn" class="btn btn-ghost">Копировать сводку для Discord</button>
                 <label class="btn btn-ghost file-button">Импорт сохранения<input type="file" id="saveImportInput" accept=".json" hidden></label>
               </div>
-              <button id="resetSaveBtn" class="danger-link">Сбросить локальный мир</button>
+              <div id="settingsSaveState" class="import-status">Сохранение проверяется после открытия страницы.</div><button id="resetSaveBtn" class="danger-link">Сбросить локальный мир</button>
             </div>
           </div>
         </section>
@@ -292,6 +306,32 @@
     </main>
   </div>
 
+  <div id="beastExperience" class="beast-experience hidden" aria-hidden="true">
+    <div class="beast-experience-shell">
+      <header class="beast-screen-header">
+        <button id="closeBeastScreen" class="beast-back-btn">← НАЗАД К НАГРАДАМ</button>
+        <div class="beast-screen-brand"><span>♛</span><div><b>THE BEAST</b><small>WORLD FOOTBALL AWARDS</small></div></div>
+        <div class="beast-screen-tools">
+          <select id="beastScreenSeason" class="form-control" aria-label="Сезон"><option>2018/19</option></select>
+          <select id="beastScreenCategory" class="form-control" aria-label="Номинация"><option value="best_player">Лучший игрок мира</option></select>
+          <button id="beastScreenCopy" class="btn btn-ghost">Копировать номинацию</button>
+          <button id="beastScreenReveal" class="btn btn-primary beast-reveal-btn">Начать церемонию</button>
+        </div>
+      </header>
+      <div class="beast-screen-progress"><div class="beast-progress-track"><div id="beastScreenProgressBar" class="beast-progress-fill"></div></div><span id="beastScreenProgressText">0 / 30 открыто</span></div>
+      <main class="beast-screen-main">
+        <section class="beast-feature-stage">
+          <div id="beastFeatureRank" class="beast-feature-rank">30</div>
+          <div id="beastFeaturePortrait" class="beast-feature-portrait"><div class="beast-photo-placeholder"><span>♟</span><b>ФОТО ФУТБОЛИСТА</b><small>Здесь будет портрет игрока</small></div></div>
+          <div class="beast-feature-info"><div class="eyebrow">THE BEAST · ОФИЦИАЛЬНАЯ НОМИНАЦИЯ</div><h1 id="beastFeatureName">ЦЕРЕМОНИЯ ЕЩЁ НЕ НАЧАЛАСЬ</h1><p id="beastFeatureClub">После открытия места здесь появится игрок и его клуб.</p><div id="beastFeatureStats" class="beast-feature-stats"></div><div id="beastFeatureStatus" class="beast-feature-status">Нажми «Начать церемонию», чтобы открыть 30-е место.</div></div>
+        </section>
+        <section class="beast-screen-bottom">
+          <div class="beast-screen-ranking-wrap"><div class="beast-screen-section-head"><div><div class="eyebrow">ПОРЯДОК ОБЪЯВЛЕНИЯ</div><h2>Открытые места</h2></div><span id="beastScreenListCount">0 открыто</span></div><div id="beastScreenRanking" class="beast-screen-ranking"><div class="beast-empty">Пока никто не объявлен. Каждое нажатие открывает следующее место.</div></div></div>
+          <aside class="beast-screen-aside"><div id="beastScreenWinner" class="beast-screen-winner"><span>♛</span><div class="eyebrow">THE BEAST</div><b>ПОБЕДИТЕЛЬ ПОКА СЕКРЕТ</b><small>Имя лучшего игрока появится последним.</small></div><div class="beast-screen-hint"><b>ПОРТРЕТЫ</b><p>Места для изображений уже предусмотрены. Когда добавишь фотографии, они появятся в этих карточках.</p></div></aside>
+        </section>
+      </main>
+    </div>
+  </div>
   <div id="modalRoot"></div>
   <input type="file" id="quickCsvInput" accept=".csv,.txt" hidden>
   <script src="js/data.js"></script>
