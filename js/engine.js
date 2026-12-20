@@ -252,8 +252,9 @@ window.FO_ENGINE = (() => {
   function buildInitialWorld(){
     const clubs=D.clubs.map(c=>({...c,budget:estimateClubBudget(c),financeFactor:leagueFinanceFactor(c),form:clamp(c.form+rand(-7,7),40,95),morale:clamp(c.morale+rand(-6,6),42,96)}));
     const players=[];
+    const clubByName=new Map(clubs.map(c=>[c.name,c]));
     D.rows.forEach(r=>{
-      const club=clubs.find(c=>c.name===r[0]); if(!club)return;
+      const club=clubByName.get(r[0]); if(!club)return;
       const p=createPlayer({name:r[1],position:r[2],nationality:r[3],age:r[4],rating:r[5],height:r[6],weight:r[7],clubId:club.id,clubName:club.name,leagueId:club.leagueId,leagueName:club.league,source:'curated-2018',potential:Math.min(99,r[5]+rand(1,10)),isYouth:r[4]<21,style:pick(D.styles[r[2]]),strengths:[pick(D.strengths),pick(D.strengths)],weaknesses:[]});
       players.push(p);
     });
@@ -294,9 +295,13 @@ window.FO_ENGINE = (() => {
     });
     return squad.length;
   }
+  function getSquadIndex(world){
+    if(!world._squadIndex){const index=new Map();for(const p of world.players){if(!index.has(p.clubId))index.set(p.clubId,[]);index.get(p.clubId).push(p);}Object.defineProperty(world,'_squadIndex',{value:index,writable:true,configurable:true,enumerable:false});}
+    return world._squadIndex;
+  }
   function ensureSquad(world,clubId){
     const club=world.clubs.find(c=>c.id===clubId);if(!club)return [];
-    let squad=world.players.filter(p=>p.clubId===clubId&&!p.isRetired);
+    const index=getSquadIndex(world);let squad=(index.get(clubId)||[]).filter(p=>!p.isRetired);
     const target=targetSquadSize(club),seen=new Set(squad.map(p=>String(p.name).toLowerCase()));
     let attempt=0;
     while(squad.length<target&&attempt<target*10){
@@ -308,12 +313,12 @@ window.FO_ENGINE = (() => {
       const rating=clamp(club.power-rand(youth?17:slot>=15?11:6,youth?29:slot>=15?24:20),40,86);
       const p=createPlayer({name,position:pos,nationality:pick(D.nationalities),age,rating,potential:clamp(rating+rand(youth?12:2,youth?25:17),rating,96),clubId,clubName:club.name,leagueId:club.leagueId,leagueName:club.league,source:youth?'generated-academy':'generated-rotation',isYouth:youth,style:pick(D.styles[pos]),strengths:[pick(D.strengths)],weaknesses:[pick(D.weaknesses)]});
       p.value=estimateValue(p.rating,p.age,{potential:p.potential,position:p.position,club});p.wage=estimateWeeklyWage(p.rating,p.age,club);
-      world.players.push(p);squad.push(p);seen.add(name.toLowerCase());
+      world.players.push(p);squad.push(p);if(!index.has(clubId))index.set(clubId,[]);index.get(clubId).push(p);seen.add(name.toLowerCase());
     }
     updateSquadRoles(world,clubId);
     return squad;
   }
-  function ensureWorldSquads(world){world.clubs.forEach(c=>ensureSquad(world,c.id));return world.players.length;}
+  function ensureWorldSquads(world){world._squadIndex=null;const index=getSquadIndex(world);for(const c of world.clubs)ensureSquad(world,c.id);return world.players.length;}
   function makeFixtures(clubIds){
     let teams=[...clubIds]; if(teams.length%2)teams.push(null);
     const n=teams.length, rounds=[]; let arr=[...teams];

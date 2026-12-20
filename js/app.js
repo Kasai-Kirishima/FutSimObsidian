@@ -165,21 +165,22 @@
     const menu=$('#mainMenu');
     if(!world){
       menu.classList.add('loading');
-      const meta=$('#menuWorldMeta');if(meta)meta.textContent='Создаю полный клубный состав и готовлю сезон 2018/19…';
+      const meta=$('#menuWorldMeta');if(meta)meta.textContent='Создаю базовый мир…';
       try{
+        // Fast offline world creation only. Large remote datasets are opt-in from Data settings.
+        await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
         world=E.buildInitialWorld();
+        world.realPlayerCount=countRealPlayers();
+        world.realPlayerTargetMet=world.realPlayerCount>=501;
         prepareWorldUI();
-        if(meta)meta.textContent='Подгружаю исторические составы Transfermarkt-derived для европейских лиг…';
-        const imported=await loadTransfermarktSquads({silent:true});
-        let realBefore=countRealPlayers();
-        if(realBefore<501){if(meta)meta.textContent=`Исторические ростеры Transfermarkt: ${realBefore} · подключаю глобальную базу профилей и матчей 2018/19…`;await loadTransfermarktFullDatabase({silent:true});realBefore=countRealPlayers();}
-        if(realBefore<501){if(meta)meta.textContent=`Transfermarkt загрузил ${realBefore} реальных записей · подключаю резервную базу FIFA 19…`;await loadFifa19Dataset({silent:true});}
-        E.ensureWorldSquads(world);
-        world.realPlayerCount=countRealPlayers();world.realPlayerTargetMet=world.realPlayerCount>=501;
-        prepareWorldUI();
-        if(!world.realPlayerTargetMet){const warning=`Подключённые источники дали ${world.realPlayerCount} реальных футболистов. Для 500+ записей нужен интернет-доступ к Transfermarkt/FIFA 19 CSV; игра не засчитывает генерации как реальные.`;if(meta)meta.textContent=warning;setTimeout(()=>toast(warning),800);}else if(meta)meta.textContent=`База готова: ${world.realPlayerCount.toLocaleString('ru-RU')} реальных футболистов из Transfermarkt/FIFA 19.`;
-      }catch(err){console.error(err);if(!world)world=E.buildInitialWorld();prepareWorldUI();}
-      finally{menu.classList.remove('loading');}
+        if(meta)meta.textContent=`Мир готов: ${world.clubs.length.toLocaleString('ru-RU')} клубов · ${world.players.length.toLocaleString('ru-RU')} игроков. Дополнительные базы можно подключить вручную в «Данные».`;
+      }catch(err){
+        console.error('World creation failed:',err);
+        menu.classList.remove('loading');
+        if(meta)meta.textContent=`Не удалось создать мир: ${err.message||err}`;
+        toast('Ошибка создания мира. Открой консоль браузера для подробностей.');
+        return;
+      }finally{menu.classList.remove('loading');}
     }else prepareWorldUI();
     world.activeMode='simulation';save();hideMainMenu();setPage('simulation');
   }
