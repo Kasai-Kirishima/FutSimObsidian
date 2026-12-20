@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.13</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.14</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
           <div class="brand-mark">FO</div>
           <div><div class="brand-name">FUTSIM <span>OBSIDIAN</span></div><div class="brand-sub">WORLD FOOTBALL SIMULATOR</div></div>
         </div>
-        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.13</div>
+        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.14</div>
       </div>
       <section id="menuHome" class="menu-view active">
         <div class="menu-hero">
@@ -90,7 +90,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.13</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.14</b></div>
       </div>
     </aside>
 
@@ -187,7 +187,7 @@
               <div class="filter-field"><label>ИСТОЧНИК</label><select id="playerSourceFilter" class="form-control"><option value="all">Любой источник</option><option value="real">Реальные / исторические</option><option value="generated">Сгенерированные</option><option value="custom">Мои футболисты</option></select></div>
               <div class="filter-field"><label>МИН. РЕЙТИНГ</label><input type="number" id="playerRatingMin" class="form-control" min="1" max="100" placeholder="Любой"></div>
               <div class="filter-field"><label>РАБОЧАЯ НОГА</label><select id="playerFootFilter" class="form-control"><option value="all">Любая</option><option>Правая</option><option>Левая</option><option>Амбидекстер</option></select></div>
-              <div class="filter-field"><label>СОРТИРОВКА</label><select id="playerSort" class="form-control"><option value="rating">Рейтинг: высокий</option><option value="value">Стоимость: высокая</option><option value="age">Возраст: младший</option><option value="name">Имя: А–Я</option><option value="potential">Потенциал: высокий</option></select></div>
+              <div class="filter-field"><label>СОРТИРОВКА</label><select id="playerSort" class="form-control"><option value="rating">Рейтинг: высокий</option><option value="value">Стоимость: высокая</option><option value="age">Возраст: младший</option><option value="name">Имя: А–Я</option></select></div>
             </div>
             <div class="filter-actions"><button id="resetPlayerFilters" class="text-button">Сбросить фильтры ↺</button><button id="copyPlayerPageBtn" class="btn btn-ghost">Копировать страницу</button><span id="playerFilterCount" class="muted-label"></span></div>
           </div>
@@ -316,7 +316,7 @@
           <select id="beastScreenSeason" class="form-control" aria-label="Сезон"><option>2018/19</option></select>
           <select id="beastScreenCategory" class="form-control" aria-label="Номинация"><option value="best_player">Лучший игрок мира</option></select>
           <button id="beastScreenCopy" class="btn btn-ghost">Копировать номинацию</button>
-          <button id="beastScreenReveal" class="btn btn-primary beast-reveal-btn">Начать церемонию</button>
+          <button id="beastScreenReveal" class="btn btn-primary beast-reveal-btn">Начать церемонию</button><button id="beastScreenSkip" class="btn btn-ghost">Сразу к итогам</button>
         </div>
       </header>
       <div class="beast-screen-progress"><div class="beast-progress-track"><div id="beastScreenProgressBar" class="beast-progress-fill"></div></div><span id="beastScreenProgressText">0 / 30 открыто</span></div>

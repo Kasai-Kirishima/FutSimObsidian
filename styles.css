@@ -377,7 +377,7 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
 #cancelSimulationBtn{margin-right:auto}
 @media(max-width:620px){.progress-footer{gap:8px;flex-wrap:wrap}.progress-footer .btn{flex:1 1 auto}}
 
-/* v1.6.13 — compact UI, chosen stop point, clear group tables */
+/* v1.6.14 — compact UI, chosen stop point, clear group tables */
 .page-intro p,.page-intro .eyebrow,.page-intro .intro-icon,
 #page-simulation .panel-head .eyebrow,#page-simulation .muted-label,
 #page-simulation .context-mark,#progressLog,.draw-big-ball,.draw-event-icon,.draw-event-arrow,
@@ -416,3 +416,41 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
 .competition-group-row span,.competition-group-row strong{text-align:center}
 .competition-group-row strong{color:var(--gold)}
 .competition-group-row.head{font-size:8px;color:var(--muted);letter-spacing:.06em}
+
+/* v1.6.14 responsive navigation and compact mobile layout */
+.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+.sidebar nav{min-height:0;overflow:visible;}
+.sidebar-bottom{position:sticky;bottom:0;background:var(--panel, #11151d);padding-top:10px;z-index:3;}
+#beastScreenSkip{white-space:nowrap;}
+@media (max-width: 900px){
+  .app-shell{display:block;}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(86vw,320px);height:100dvh;z-index:100;transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 35px #0008;}
+  body.sidebar-open .sidebar{transform:translateX(0);}
+  .main-area{width:100%;min-width:0;margin:0;}
+  .topbar{position:sticky;top:0;z-index:30;gap:8px;padding:10px 12px;}
+  .breadcrumbs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .top-profile span:not(.profile-avatar),.season-chip span{display:none;}
+  .page{padding:14px 10px 32px;}
+  .grid,.settings-grid,.detail-columns{grid-template-columns:1fr!important;}
+  .panel,.settings-card{min-width:0;}
+  .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{min-width:680px;}
+  .modal{width:calc(100vw - 18px);max-height:92dvh;overflow:auto;}
+  .beast-experience-shell{width:100%;min-height:100dvh;padding:12px;}
+  .beast-screen-header{display:flex;flex-wrap:wrap;gap:10px;}
+  .beast-screen-tools{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .beast-screen-tools select,.beast-screen-tools button{min-width:0;width:100%;}
+  .beast-screen-main{grid-template-columns:1fr!important;}
+  .beast-feature-stage{min-height:0;}
+  .transfer-item{grid-template-columns:44px minmax(0,1fr);gap:8px;}
+  .transfer-club,.transfer-arrow,.transfer-fee{grid-column:2;}
+  button,select,input{min-height:40px;}
+}
+@media (max-width: 520px){
+  .topbar-actions{gap:5px;}
+  .top-profile{padding:5px;}
+  .season-chip{display:none;}
+  .stats-grid,.player-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .menu-settings-grid{grid-template-columns:1fr;}
+  .settings-actions{display:grid;grid-template-columns:1fr;}
+}
