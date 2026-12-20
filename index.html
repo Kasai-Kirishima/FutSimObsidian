@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.6</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.7</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -86,7 +86,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.6</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.7</b></div>
       </div>
     </aside>
 
@@ -200,8 +200,8 @@
         <section id="page-transfers" class="page">
           <div class="page-intro"><div><div class="eyebrow">TRANSFER MARKET</div><h1>ТРАНСФЕРЫ <span>И КОНТРАКТЫ</span></h1><p>Все сделки и предложения. Фильтруй рынок по рейтингу, стоимости и направлению перехода.</p></div><div class="intro-icon">⇄</div></div>
           <div class="stat-grid compact-stats" id="transferStats"></div>
-          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option></select><select id="transferStatus" class="form-control"><option value="all">Любой статус</option><option value="completed">Завершённые</option><option value="offer">Предложения</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать офферы</button><button id="closeTransferWindowBtn" class="btn btn-primary">Завершить летнее окно</button></div>
-          <div class="panel table-panel"><div class="table-toolbar"><span id="transferSummary">ТРАНСФЕРНАЯ ЛЕНТА</span><span class="muted-label">СДЕЛКИ И ПРЕДЛОЖЕНИЯ</span></div><div id="transferList" class="transfer-list"></div></div>
+          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option></select><select id="transferStatus" class="form-control"><option value="completed" selected>Только состоявшиеся</option><option value="offer">Интересы клубов / предложения</option><option value="all">Все: сделки и интересы</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать офферы</button><button id="closeTransferWindowBtn" class="btn btn-primary">Завершить летнее окно</button></div>
+          <div id="transferWindowStatus" class="panel transfer-window-status"></div><div class="panel table-panel"><div class="table-toolbar"><span id="transferSummary">СОСТОЯВШИЕСЯ ПЕРЕХОДЫ</span><span class="muted-label">СДЕЛКИ И ПРЕДЛОЖЕНИЯ</span></div><div id="transferList" class="transfer-list"></div></div>
         </section>
 
         <section id="page-tables" class="page">
@@ -213,9 +213,28 @@
 
         <section id="page-awards" class="page">
           <div class="page-intro"><div><div class="eyebrow">HONOURS & LEGACY</div><h1>ТРОФЕИ <span>И НАГРАДЫ</span></h1><p>История международных титулов, команд сезона и индивидуальных наград симуляционного мира.</p></div><div class="intro-icon">✧</div></div>
-          <div class="trophy-hero panel"><div class="trophy-big">♜</div><div><div class="eyebrow">SEASON HONOURS</div><h2>Новые легенды<br>пишут историю.</h2><p id="awardsSeasonText">Награды появятся после завершения первого сезона.</p></div></div>
-          <div class="panel filter-panel awards-filter"><select id="awardSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="awardTypeFilter" class="form-control"><option value="all">Все награды</option></select><select id="awardCompetitionFilter" class="form-control"><option value="all">Все соревнования</option></select></div><div class="award-grid" id="awardGrid"></div>
-          <div class="panel awards-history"><div class="panel-head"><div><div class="eyebrow">HALL OF FAME</div><h3>Международные трофеи</h3></div></div><div id="trophyHistory" class="trophy-history"></div></div>
+          <div class="panel award-tabs" id="awardTabs">
+            <button class="award-tab active" data-award-tab="beast"><span>♛</span><b>THE BEAST</b><small>Мировые награды</small></button>
+            <button class="award-tab" data-award-tab="leagues"><span>♜</span><b>ЛИГИ</b><small>Чемпионаты</small></button>
+            <button class="award-tab" data-award-tab="cups"><span>🏆</span><b>КУБКИ</b><small>Клубные кубки</small></button>
+            <button class="award-tab" data-award-tab="national"><span>⚑</span><b>СБОРНЫЕ</b><small>Международные турниры</small></button>
+            <button class="award-tab" data-award-tab="international-clubs"><span>◈</span><b>МЕЖДУНАРОДНЫЕ КЛУБНЫЕ</b><small>Континентальные турниры</small></button>
+          </div>
+          <section id="awardBeastPanel" class="beast-panel">
+            <div class="beast-hero panel"><div class="beast-hero-mark">♛</div><div class="beast-hero-copy"><div class="eyebrow">THE BEAST · WORLD FOOTBALL AWARDS</div><h2>THE BEAST</h2><p>Самые сильные выступления сезона. Открывай места по одному — от тридцатого претендента до мирового победителя.</p><small id="beastSeasonCaption">Церемония появится после завершения мирового сезона.</small></div><div class="beast-hero-seal">30<br><small>ТОП</small></div></div>
+            <div class="panel beast-ceremony-panel">
+              <div class="beast-controls"><div class="beast-select-wrap"><label for="beastSeasonSelect">СЕЗОН</label><select id="beastSeasonSelect" class="form-control"><option>2018/19</option></select></div><div class="beast-select-wrap beast-category-wrap"><label for="beastCategory">НОМИНАЦИЯ</label><select id="beastCategory" class="form-control"><option value="best_player">Лучший игрок мира</option></select></div><button id="beastRevealBtn" class="btn btn-primary beast-reveal-btn">Начать церемонию</button></div>
+              <div class="beast-progress"><div class="beast-progress-track"><div id="beastProgressBar" class="beast-progress-fill"></div></div><span id="beastProgressText">0 / 30 открыто</span></div>
+              <div id="beastWinner" class="beast-winner"></div>
+              <div id="beastRanking" class="beast-ranking"><div class="beast-empty">Выбери номинацию и начни церемонию.</div></div>
+            </div>
+          </section>
+          <section id="awardArchivePanel" class="award-archive hidden">
+            <div class="panel filter-panel awards-filter"><select id="awardSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="awardTypeFilter" class="form-control"><option value="all">Все награды</option></select><select id="awardCompetitionFilter" class="form-control"><option value="all">Все соревнования</option></select></div>
+            <div class="trophy-hero panel"><div class="trophy-big">♜</div><div><div class="eyebrow">SEASON HONOURS</div><h2>История победителей.</h2><p id="awardsSeasonText">Здесь хранятся победители завершённых соревнований.</p></div></div>
+            <div class="award-grid" id="awardGrid"></div>
+            <div class="panel awards-history"><div class="panel-head"><div><div class="eyebrow">HALL OF FAME</div><h3 id="trophyHistoryTitle">История трофеев</h3></div></div><div id="trophyHistory" class="trophy-history"></div></div>
+          </section>
         </section>
 
         <section id="page-news" class="page">
