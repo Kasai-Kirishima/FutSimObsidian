@@ -454,3 +454,34 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
   .menu-settings-grid{grid-template-columns:1fr;}
   .settings-actions{display:grid;grid-template-columns:1fr;}
 }
+
+/* v1.6.15: keep the complete navigation reachable on short screens */
+.sidebar{
+  overflow:hidden;
+  min-height:0;
+}
+.sidebar .main-nav{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#425064 transparent;
+  padding:0 2px 12px 0;
+}
+.sidebar .main-nav::-webkit-scrollbar{width:5px}
+.sidebar .main-nav::-webkit-scrollbar-thumb{background:#425064;border-radius:8px}
+.sidebar .sidebar-bottom{
+  position:static;
+  flex:0 0 auto;
+  margin-top:8px;
+  padding-top:8px;
+  background:transparent;
+  border-top:1px solid var(--line);
+}
+@media(max-width:900px){
+  .sidebar{overflow:hidden;height:100dvh;}
+  .sidebar .main-nav{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .sidebar .sidebar-bottom{position:static;}
+}
