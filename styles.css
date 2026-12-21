@@ -485,3 +485,13 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
   .sidebar .main-nav{min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
   .sidebar .sidebar-bottom{position:static;}
 }
+
+/* Player traits are edited in a dedicated floating window without losing the player form. */
+.traits-editor-window{position:fixed;inset:0;z-index:1200;background:rgba(5,10,18,.78);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px)}
+.traits-editor-window.hidden{display:none!important}
+.traits-editor-card{width:min(760px,96vw);max-height:86vh;overflow:auto;background:var(--panel,#111b2a);border:1px solid var(--line,rgba(255,255,255,.12));border-radius:16px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+.traits-editor-card>.btn{margin-top:16px}
+
+/* Club badge assets */
+.club-badge img{width:100%;height:100%;object-fit:contain;display:block;padding:5px;}
+.player-avatar img,.player-modal-avatar img,.transfer-player-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
