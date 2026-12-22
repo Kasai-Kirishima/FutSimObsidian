@@ -99,6 +99,48 @@
   function toast(msg){const old=$('.toast');if(old)old.remove();const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2700);}
   function openModal(title,body,footer='',small=false){const root=$('#modalRoot');root.innerHTML=`<div class="modal-backdrop" id="modalBackdrop"><div class="modal ${small?'small':''}"><div class="modal-head"><div><div class="eyebrow">FUTSIM OBSIDIAN</div><h2>${title}</h2></div><button class="modal-close" id="modalClose">×</button></div><div class="modal-body">${body}</div>${footer?`<div class="modal-footer">${footer}</div>`:''}</div></div>`;$('#modalClose').onclick=closeModal;$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal();});}
   function closeModal(){$('#modalRoot').innerHTML='';}
+  function globalSearchResults(query){
+    if(!world||!query)return [];
+    const q=query.toLocaleLowerCase('ru');const out=[];
+    const has=(...v)=>v.some(x=>String(x??'').toLocaleLowerCase('ru').includes(q));
+    for(const p of world.players){if(has(p.name,p.clubName,p.nationality))out.push({kind:'player',id:p.id,title:p.name,meta:`Футболист · ${p.clubName||'Без клуба'} · ${p.position} · ${p.rating} OVR`,rank:has(p.name)?0:1});}
+    for(const c of world.clubs){if(has(c.name,c.league,c.country))out.push({kind:'club',id:c.id,title:c.name,meta:`Клуб · ${c.league||'Лига не указана'} · ${c.country||''}`,rank:has(c.name)?0:1});}
+    for(const l of (D.leagues||[])){if(has(l.name,l.country))out.push({kind:'league',id:l.id,title:l.name,meta:`Лига · ${l.country||''}`,rank:has(l.name)?0:1});}
+    for(const c of (world.competitions||[])){if(has(c.name,c.competitionName,c.tournamentName,c.country))out.push({kind:'competition',id:c.id,title:c.name||c.competitionName||c.tournamentName||'Соревнование',meta:`Соревнование · ${c.season||world.season||''}`,rank:has(c.name||c.competitionName||c.tournamentName)?0:1});}
+    let teams=[];try{teams=E.nationalTeams(world)||[];}catch(_){}
+    for(const t of teams){if(has(t.name,t.region))out.push({kind:'national',id:t.name,title:t.name,meta:`Сборная · ${t.region||''}`,rank:has(t.name)?0:1});}
+    const priority={club:0,league:1,player:2,national:3,competition:4};
+    return out.sort((a,b)=>a.rank-b.rank||(priority[a.kind]-priority[b.kind])||a.title.localeCompare(b.title,'ru')).slice(0,14);
+  }
+  function renderGlobalSearch(){
+    const input=$('#globalSearchInput'),box=$('#globalSearchResults');if(!input||!box)return;
+    const q=input.value.trim();if(!q){box.classList.add('hidden');box.innerHTML='';return;}
+    const results=globalSearchResults(q);
+    box.innerHTML=results.length?results.map(r=>`<button type="button" class="global-search-result" data-global-kind="${safe(r.kind)}" data-global-id="${safe(r.id)}"><span class="global-search-type">${({club:'КЛУБ',league:'ЛИГА',player:'ИГРОК',national:'СБОРНАЯ',competition:'ТУРНИР'})[r.kind]}</span><span class="global-search-main"><b>${safe(r.title)}</b><small>${safe(r.meta)}</small></span><span class="global-search-arrow">↗</span></button>`).join(''):'<div class="global-search-empty">Ничего не найдено</div>';
+    box.classList.remove('hidden');
+  }
+  function openGlobalSearchResult(kind,id){
+    const box=$('#globalSearchResults'),input=$('#globalSearchInput');box?.classList.add('hidden');if(input)input.blur();
+    if(kind==='player'){showPlayerProfile(id);return;}
+    if(kind==='club'){showClubProfile(id);return;}
+    if(kind==='league'){
+      const league=(D.leagues||[]).find(x=>String(x.id)===String(id));if(!league)return;
+      const clubs=world.clubs.filter(c=>c.leagueId===league.id).sort((a,b)=>a.name.localeCompare(b.name));
+      const body=`<div class="global-detail-lead"><div class="eyebrow">ЛИГА · ${safe(league.region||'МИРОВОЙ ФУТБОЛ')}</div><h2>${safe(league.name)}</h2><p>${safe(league.country||'Страна не указана')} · ${clubs.length} клубов в мире</p></div><div class="global-detail-list">${clubs.map(c=>`<button class="global-detail-row" data-global-kind="club" data-global-id="${safe(c.id)}"><span><b>${safe(c.name)}</b><small>${safe(c.country||'')}</small></span><strong>${Number(c.power||0)} OVR</strong></button>`).join('')||'<div class="no-results">Клубы этой лиги не найдены.</div>'}</div>`;
+      openModal('Информация о лиге',body,'<button class="btn btn-primary" id="globalDetailClose">Закрыть</button>');$('#globalDetailClose').onclick=closeModal;return;
+    }
+    if(kind==='national'){
+      const team=(E.nationalTeams(world)||[]).find(t=>t.name===id);if(!team)return;
+      const squad=(team.squad||team.members||[]).slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+      const body=`<div class="global-detail-lead"><div class="eyebrow">НАЦИОНАЛЬНАЯ СБОРНАЯ</div><h2>${safe(team.name)}</h2><p>${safe(team.region||'')} · ${team.depth||squad.length} футболистов · сила ${Number(team.power||0).toFixed(1)}</p></div><div class="global-detail-list">${squad.map(p=>`<button class="global-detail-row" data-global-kind="player" data-global-id="${safe(p.id)}"><span><b>${safe(p.name)}</b><small>${safe(p.clubName||'Без клуба')} · ${safe(p.position||'')}</small></span><strong>${Number(p.rating||0)} OVR</strong></button>`).join('')||'<div class="no-results">Состав не найден.</div>'}</div>`;
+      openModal('Состав сборной',body,'<button class="btn btn-primary" id="globalDetailClose">Закрыть</button>');$('#globalDetailClose').onclick=closeModal;return;
+    }
+    if(kind==='competition'){
+      const c=(world.competitions||[]).find(x=>String(x.id)===String(id));if(!c)return;
+      const body=`<div class="global-detail-lead"><div class="eyebrow">СОРЕВНОВАНИЕ · ${safe(c.season||world.season||'')}</div><h2>${safe(c.name||c.competitionName||c.tournamentName||'Соревнование')}</h2><p>${safe(c.status||'Статус не указан')} ${c.country?`· ${safe(c.country)}`:''}</p></div><div class="detail-box"><div class="detail-row"><span>Сезон</span><b>${safe(c.season||world.season||'—')}</b></div><div class="detail-row"><span>Статус</span><b>${safe(c.status||'—')}</b></div><div class="detail-row"><span>Этап</span><b>${safe(c.stage||'—')}</b></div></div>`;
+      openModal('Информация о соревновании',body,'<button class="btn btn-primary" id="globalDetailClose">Закрыть</button>');$('#globalDetailClose').onclick=closeModal;
+    }
+  }
   function setPage(page){if(!world){showMenuView('modes');return;}if(page==='dashboard')page='simulation';currentPage=page;$$('.page').forEach(p=>p.classList.toggle('active',p.id===`page-${page}`));$$('.nav-item[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={dashboard:'ОБЗОР МИРА',simulation:'ЦЕНТР СИМУЛЯЦИИ',players:'БАЗА ФУТБОЛИСТОВ',clubs:'КЛУБЫ',transfers:'ТРАНСФЕРНЫЙ РЫНОК',tables:'ТУРНИРНЫЙ ЦЕНТР',awards:'ТРОФЕИ И НАГРАДЫ',news:'МЕДИА И СОЦСЕТИ',watchlist:'SCOUTING NETWORK',settings:'НАСТРОЙКИ И ДАННЫЕ',draws:'ЖЕРЕБЬЁВКИ ТУРНИРОВ','national-teams':'СБОРНЫЕ МИРА',coefficients:'ТАБЛИЦА КОЭФФИЦИЕНТОВ'};$('#crumbTitle').textContent=titles[page]||'FUTSIM';renderPage(page);window.scrollTo({top:0,behavior:'smooth'});}
   function renderPage(page){({dashboard:renderDashboard,simulation:renderSimulation,players:renderPlayers,clubs:renderClubs,transfers:renderTransfers,tables:renderTables,draws:renderDraws,'national-teams':renderNationalTeams,coefficients:renderCoefficients,awards:renderAwards,news:renderNews,watchlist:renderWatchlist,settings:renderSettings})[page]?.();}
   function renderSettings(){if(!world)return;const real=countRealPlayers();const status=$('#importStatus');if(status)status.textContent=`Офлайн-режим активен · ${real} исторических/импортированных профилей · ${world.players.length.toLocaleString('ru-RU')} футболистов в мире · ${world.clubs.length.toLocaleString('ru-RU')} клубов. CSV и JSON обрабатываются локально.`;const node=$('#settingsWorldSummary');if(node)node.innerHTML=`<div class="settings-metric"><b>${world.players.length.toLocaleString('ru-RU')}</b><small>ФУТБОЛИСТОВ</small></div><div class="settings-metric"><b>${world.clubs.length.toLocaleString('ru-RU')}</b><small>КЛУБОВ</small></div><div class="settings-metric"><b>${real.toLocaleString('ru-RU')}</b><small>РЕАЛЬНЫЕ / ИМПОРТИРОВАННЫЕ</small></div><div class="settings-metric"><b>${safe(world.season)}</b><small>ТЕКУЩИЙ СЕЗОН</small></div>`;const state=$('#settingsSaveState');if(state)state.textContent=world?`Сохранение доступно · v${world.dataVersion||'legacy'} данных · IndexedDB / резервный localStorage`:'Мир не загружен';}
@@ -499,9 +541,11 @@
     const data=record?.categories?.[state.category],entries=data?.entries||[],isTeam=state.category==='team_of_season';
     const total=entries.length,shownCount=Math.max(0,Math.min(total,Number(state.revealed)||0));
     const shown=isTeam?entries.slice(0,shownCount):entries.slice(Math.max(0,total-shownCount)).reverse();
-    const latest=isTeam?entries[Math.max(0,shownCount-1)]:entries[Math.max(0,total-shownCount)];
-    const active=shown.length?shown[0]:null;
-    const featured=active||null;
+    // Main stage always previews the next unrevealed candidate. Once the ceremony
+    // is complete, it switches to the final winner (rank #1), not the old #30 card.
+    const hasNext=shownCount<total;
+    const nextEntry=total?(isTeam?entries[shownCount]:entries[Math.max(0,total-shownCount-1)]):null;
+    const featured=total?(hasNext?nextEntry:(isTeam?entries[total-1]:entries[0])):null;
     const profile=featured?byId(featured.playerId):null;
     const photo=profile?.avatar?`<img src="${safe(profile.avatar)}" alt="${safe(featured.name)}">`:`<div class="beast-photo-placeholder"><span>♟</span><b>ФОТО ФУТБОЛИСТА</b><small>${safe(E.initials(featured?.name||'Игрок'))} · ПОРТРЕТ ДОБАВИШЬ ПОЗЖЕ</small></div>`;
     $('#beastTeaserCaption').textContent=record?`Доступна церемония сезона ${record.season}. Открой большой экран, чтобы посмотреть все номинации.`:'Церемония станет доступна после завершения мирового сезона.';
@@ -509,13 +553,14 @@
     $('#beastScreenListCount').textContent=`${shownCount} открыто`;
     $('#beastScreenProgressBar').style.width=`${total?shownCount/total*100:0}%`;
     const reveal=$('#beastScreenReveal');reveal.disabled=!record||!total||shownCount>=total;
-    reveal.textContent=!record?'Награды ещё не сформированы':shownCount>=total?'Церемония завершена':shownCount===0?'Начать церемонию':isTeam?`Открыть следующего игрока (${shownCount+1}/11)`:`Открыть ${entries[Math.max(0,total-shownCount-1)]?.rank||total} место`;
-    $('#beastFeatureRank').textContent=featured?(isTeam?featured.position:`#${featured.rank}`):'30';
+    reveal.textContent=!record?'Награды ещё не сформированы':shownCount>=total?'Церемония завершена':shownCount===0?(isTeam?'Начать объявление команды':`Открыть первое место (#${nextEntry?.rank||total})`):isTeam?`Открыть следующего игрока (${shownCount+1}/${total})`:`Открыть ${nextEntry?.rank||total} место`;
+    $('#beastFeatureEyebrow').textContent=!record?'THE BEAST · МИРОВЫЕ НАГРАДЫ':!total?'THE BEAST · НЕТ КАНДИДАТОВ':shownCount>=total?'THE BEAST · ИТОГИ ЦЕРЕМОНИИ':isTeam?'THE BEAST · СЛЕДУЮЩИЙ ИГРОК':'THE BEAST · СЛЕДУЮЩИЙ К ОБЪЯВЛЕНИЮ';
+    $('#beastFeatureRank').textContent=featured?(isTeam?featured.position:`#${featured.rank}`):'—';
     $('#beastFeaturePortrait').innerHTML=featured?photo:`<div class="beast-photo-placeholder"><span>♟</span><b>ФОТО ФУТБОЛИСТА</b><small>Здесь будет портрет игрока</small></div>`;
     $('#beastFeatureName').textContent=featured?.name||(!record?'ЦЕРЕМОНИЯ ЕЩЁ НЕ ДОСТУПНА':'ЦЕРЕМОНИЯ ЕЩЁ НЕ НАЧАЛАСЬ');
     $('#beastFeatureClub').textContent=featured?`${featured.clubName||'—'} · ${featured.position||'—'} · ${featured.age||'—'} лет`:'После открытия места здесь появится футболист и его клуб.';
     $('#beastFeatureStats').innerHTML=featured?`<div><b>${featured.rating||'—'}</b><small>OVR</small></div><div><b>${Number(featured.average||0).toFixed(2)}</b><small>СР. ОЦЕНКА</small></div><div><b>${featured.goals||0}</b><small>ГОЛЫ</small></div><div><b>${featured.assists||0}</b><small>АССИСТЫ</small></div><div><b>${featured.apps||0}</b><small>МАТЧИ</small></div>`:'';
-    $('#beastFeatureStatus').textContent=featured?(isTeam?`Игрок команды мира · ${shownCount} из ${total}`:`Объявлено место ${featured.rank} · осталось открыть ${Math.max(0,total-shownCount)} мест`):record?'Каждое нажатие откроет одно место, начиная с 30-го.':'Сначала заверши мировой сезон. После этого будут сформированы номинации.';
+    $('#beastFeatureStatus').textContent=!record?'Сначала заверши мировой сезон. После этого будут сформированы номинации.':!total?'В этой номинации пока нет подходящих кандидатов.':shownCount>=total?(isTeam?`Команда мира полностью объявлена · ${total} из ${total} игроков.`:`Все места открыты · победитель церемонии: ${entries[0]?.name||'—'}.`):(isTeam?`Следующим будет объявлен ${featured?.name||'следующий игрок'} · открыто ${shownCount} из ${total}.`:`Следующим будет объявлено место #${featured?.rank||'—'} · ${featured?.name||'—'}. Уже открыто ${shownCount} из ${total}.`);
     $('#beastScreenRanking').innerHTML=shown.length?shown.map((x,i)=>{
       const player=byId(x.playerId),img=player?.avatar?`<img src="${safe(player.avatar)}" alt="${safe(x.name)}">`:`<div class="beast-mini-placeholder">${safe(E.initials(x.name))}</div>`;
       return `<button type="button" class="beast-screen-rank-card ${!isTeam&&x.rank===1?'is-champion':''}" data-beast-profile="${safe(x.playerId)}"><div class="beast-screen-rank-photo">${img}</div><div class="beast-screen-rank-meta"><b>${isTeam?safe(x.position):`#${x.rank}`}</b><strong>${safe(x.name)}</strong><small>${safe(x.clubName||'—')}</small><span>OVR ${x.rating||'—'} · ${Number(x.average||0).toFixed(2)}</span></div></button>`;
@@ -630,7 +675,12 @@
   $('#openSavesBtn').onclick=()=>showMenuView('saves');
   $('#openSettingsBtn').onclick=()=>showMenuView('settings');
   $('#openDataSettingsBtn').onclick=async()=>{if(!world){await enterGameMode('simulation');setPage('settings');}else{hideMainMenu();setPage('settings');}};$('#openDataSettingsBtn').addEventListener('touchend',e=>{e.preventDefault();$('#openDataSettingsBtn').click();},{passive:false});
-  $('#mainMenuBtn').onclick=()=>{if(window.matchMedia('(max-width: 900px)').matches){document.body.classList.toggle('sidebar-open');}else showMenuView('home');};document.addEventListener('click',e=>{if(window.matchMedia('(max-width: 900px)').matches&&document.body.classList.contains('sidebar-open')&&!e.target.closest('.sidebar')&&!e.target.closest('#mainMenuBtn'))document.body.classList.remove('sidebar-open');});$$('.nav-item[data-page]').forEach(b=>b.addEventListener('click',()=>document.body.classList.remove('sidebar-open')));
+  $('#globalSearchInput')?.addEventListener('input',renderGlobalSearch);
+  $('#globalSearchInput')?.addEventListener('focus',renderGlobalSearch);
+  $('#globalSearchInput')?.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#globalSearchResults')?.classList.add('hidden');e.target.blur();}else if(e.key==='Enter'){const first=$('#globalSearchResults [data-global-kind]');if(first)openGlobalSearchResult(first.dataset.globalKind,first.dataset.globalId);}});
+  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#globalSearchInput')?.focus();$('#globalSearchInput')?.select();}});
+  document.addEventListener('click',e=>{const result=e.target.closest('[data-global-kind][data-global-id]');if(result){openGlobalSearchResult(result.dataset.globalKind,result.dataset.globalId);return;}if(!e.target.closest('#globalSearchWrap'))$('#globalSearchResults')?.classList.add('hidden');});
+    $('#mainMenuBtn').onclick=()=>{if(window.matchMedia('(max-width: 900px)').matches){document.body.classList.toggle('sidebar-open');}else showMenuView('home');};document.addEventListener('click',e=>{if(window.matchMedia('(max-width: 900px)').matches&&document.body.classList.contains('sidebar-open')&&!e.target.closest('.sidebar')&&!e.target.closest('#mainMenuBtn'))document.body.classList.remove('sidebar-open');});$$('.nav-item[data-page]').forEach(b=>b.addEventListener('click',()=>document.body.classList.remove('sidebar-open')));
   $('#launchWorldMode').onclick=()=>enterGameMode('simulation');
   $('#continueWorldBtn').onclick=()=>continueSavedWorld();
   $$('[data-menu-back]').forEach(b=>b.onclick=()=>showMenuView('home'));

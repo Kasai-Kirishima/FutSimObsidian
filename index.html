@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.22</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.24</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
           <div class="brand-mark">FO</div>
           <div><div class="brand-name">FUTSIM <span>OBSIDIAN</span></div><div class="brand-sub">WORLD FOOTBALL SIMULATOR</div></div>
         </div>
-        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.22</div>
+        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.24</div>
       </div>
       <section id="menuHome" class="menu-view active">
         <div class="menu-hero">
@@ -90,7 +90,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.22</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.24</b></div>
       </div>
     </aside>
 
@@ -98,6 +98,12 @@
       <header class="topbar">
         <div class="breadcrumbs"><span>FUTSIM</span><i>/</i><b id="crumbTitle">ОБЗОР МИРА</b></div>
         <div class="topbar-actions">
+          <div class="global-search" id="globalSearchWrap">
+            <span class="global-search-icon">⌕</span>
+            <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Поиск: клуб, лига, игрок…" aria-label="Глобальный поиск">
+            <kbd>Ctrl K</kbd>
+            <div class="global-search-results hidden" id="globalSearchResults" role="listbox" aria-label="Результаты поиска"></div>
+          </div>
           <button class="icon-button" id="mainMenuBtn" title="Главное меню">☰</button>
           <div class="season-chip"><span>СЕЗОН</span><b id="seasonLabel">2018/19</b></div>
           <button class="icon-button" id="quickAddBtn" title="Добавить футболиста">＋</button>
@@ -323,10 +329,10 @@
         <section class="beast-feature-stage">
           <div id="beastFeatureRank" class="beast-feature-rank">30</div>
           <div id="beastFeaturePortrait" class="beast-feature-portrait"><div class="beast-photo-placeholder"><span>♟</span><b>ФОТО ФУТБОЛИСТА</b><small>Здесь будет портрет игрока</small></div></div>
-          <div class="beast-feature-info"><div class="eyebrow">THE BEAST · ОФИЦИАЛЬНАЯ НОМИНАЦИЯ</div><h1 id="beastFeatureName">ЦЕРЕМОНИЯ ЕЩЁ НЕ НАЧАЛАСЬ</h1><p id="beastFeatureClub">После открытия места здесь появится игрок и его клуб.</p><div id="beastFeatureStats" class="beast-feature-stats"></div><div id="beastFeatureStatus" class="beast-feature-status">Нажми «Начать церемонию», чтобы открыть 30-е место.</div></div>
+          <div class="beast-feature-info"><div class="eyebrow" id="beastFeatureEyebrow">THE BEAST · СЛЕДУЮЩИЙ К ОБЪЯВЛЕНИЮ</div><h1 id="beastFeatureName">ЦЕРЕМОНИЯ ЕЩЁ НЕ НАЧАЛАСЬ</h1><p id="beastFeatureClub">Здесь показан кандидат, который будет объявлен следующим.</p><div id="beastFeatureStats" class="beast-feature-stats"></div><div id="beastFeatureStatus" class="beast-feature-status">Нажми «Начать церемонию», чтобы открыть 30-е место.</div></div>
         </section>
         <section class="beast-screen-bottom">
-          <div class="beast-screen-ranking-wrap"><div class="beast-screen-section-head"><div><div class="eyebrow">ПОРЯДОК ОБЪЯВЛЕНИЯ</div><h2>Открытые места</h2></div><span id="beastScreenListCount">0 открыто</span></div><div id="beastScreenRanking" class="beast-screen-ranking"><div class="beast-empty">Пока никто не объявлен. Каждое нажатие открывает следующее место.</div></div></div>
+          <div class="beast-screen-ranking-wrap"><div class="beast-screen-section-head"><div><div class="eyebrow">РЕЗУЛЬТАТЫ ЦЕРЕМОНИИ</div><h2>Открытые места</h2></div><span id="beastScreenListCount">0 открыто</span></div><div id="beastScreenRanking" class="beast-screen-ranking"><div class="beast-empty">Пока никто не объявлен. Каждое нажатие открывает следующее место.</div></div></div>
           <aside class="beast-screen-aside"><div id="beastScreenWinner" class="beast-screen-winner"><span>♛</span><div class="eyebrow">THE BEAST</div><b>ПОБЕДИТЕЛЬ ПОКА СЕКРЕТ</b><small>Имя лучшего игрока появится последним.</small></div><div class="beast-screen-hint"><b>ПОРТРЕТЫ</b><p>Места для изображений уже предусмотрены. Когда добавишь фотографии, они появятся в этих карточках.</p></div></aside>
         </section>
       </main>

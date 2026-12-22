@@ -1,4 +1,4 @@
-FutSim Obsidian v1.6.22
+FutSim Obsidian v1.6.24
 
 Улучшения симуляции:
 - OVR развивается с учётом возраста, потенциала, игровой практики, минут и средней оценки.
@@ -13,9 +13,16 @@ FutSim Obsidian v1.6.22
 BUILD 1.6.22
 
 
-v1.6.22 — REAL PLAYER DATABASE
+v1.6.23 — REAL PLAYER DATABASE
 - The curated 2018/19 player database now contains exactly 1,000 globally unique real names.
 - Added 86 first-team players across Ukraine, Argentina, Brazil, Belgium, the United States and other represented leagues.
 - Player records are de-duplicated by normalized name before being added to a new world.
 - Existing saves migrate missing curated players automatically; players already present in a save are not duplicated or moved.
 - New player OVR values are gameplay estimates for the 2018/19 historical database, not official Transfermarkt ratings.
+
+
+v1.6.23: Исправлено отображение следующего кандидата The Beast и победителя после открытия всех мест. Полностью обновлено оформление церемонии.
+
+
+v1.6.24 — ГЛОБАЛЬНЫЙ ПОИСК
+Добавлен поиск по клубам, лигам, футболистам, сборным и соревнованиям в верхней панели. Поддерживаются частичные совпадения, клавиатурное управление и мобильная раскладка.
