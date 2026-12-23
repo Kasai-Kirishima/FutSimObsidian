@@ -93,3 +93,13 @@
 - Результаты открывают карточку объекта или список состава/клубов.
 - Поддерживаются частичные совпадения, Enter, Escape и сочетание Ctrl/⌘ + K.
 - Адаптировано для мобильных экранов.
+
+
+## v1.6.29 — Awards, scouting and visual updates
+
+- Reduced goalkeeper dominance in the world goalkeeper award using a moderated, position-specific score based on clean sheets, saves, match ratings and player-of-the-match awards.
+- Added player portrait thumbnails to transfer entries.
+- Added a player-database filter for watched / unwatched players.
+- Added club crests to contract offer cards.
+- Expanded nationality flag aliases for country coefficients and national-team screens.
+- Reduced generated squad rating inflation and strengthened age/performance-related rating decline. Existing saves receive a one-time generated-player rating normalization (generated players above 88 OVR are brought to 88); real/historical players are not mass-downgraded.
