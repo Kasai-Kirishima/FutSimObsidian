@@ -133,3 +133,38 @@
 - Match ratings use a capped goalkeeper save bonus and a smaller clean-sheet bonus.
 - Completed v1.6.31 saves regenerate the current season's The Best awards once, preserving earlier seasons and removing stale current-season The Best entries before recalculation.
 - Save data version: 27.
+
+
+## v1.6.33 — Transfer needs, loans, season stats and match reports
+
+- Fixed initial squad-role assignment: existing/default `Резерв` values no longer prevent automatic assignment of first-team, rotation and youth roles.
+- Transfer offers now account more strongly for positional depth and quality, style fit, player strengths/weaknesses, nationality and club financial capacity. Club offer loads have tighter per-window limits to reduce repeated offers from the same clubs.
+- Added active loan offers for under-21 reserves/youth players and players with insufficient match time. Loan terms preserve the parent club, wage share and return at season end; a loan filter and transfer-role filters are available in the transfer list.
+- Transfer records display the expected team role: `Основа`, `Ротация` or `Молодёжь` where age and squad need allow it.
+- Player profiles keep adult and youth seasonal statistics separate; career blocks now also show match totals. The mixed top-level match/goal/assist counters were removed to prevent combining senior and youth totals.
+- A half-season simulation leaves the winter transfer window open for negotiations. Explicit manual stop weeks do not trigger an extra winter-window opening.
+- Removed the redundant participant list from competition details.
+- Match reports can be opened from match results and competition logs; detailed event, substitution and performance data are preserved in compact competition match records.
+- Two-leg knockout ties are grouped with first and return legs, regulation score, extra-time score, final score and aggregate result. Extra-time results are no longer visually confused with the 90-minute score (e.g. 0:0 after 90 minutes followed by 1:1 in extra time).
+- Save data version: 28. Existing careers are migrated without deleting squads, match history or previous seasons.
+
+
+## v1.6.34 — winter market, role filters and match-score clarity
+
+- Transfer target selection now weighs club squad gaps by position, player strengths/weaknesses, nationality, tactical fit, club power and current squad load, reducing repeated offers to the same clubs.
+- Transfers are categorized by intended squad role: first team, rotation, and U21 youth where age permits; legacy reserve labels are displayed under rotation.
+- Contract and transfer negotiation forms no longer offer a youth role to players aged 21 or older; engine-side validation also enforces the age limit.
+- Player profile season and career statistics remain separated into senior and youth sections, including match counts.
+- Half-season simulation stops at the winter window, opens winter negotiations and transfer activity, and lets the user continue the season afterward.
+- Removed redundant participant listings from tournament detail views; tables remain the source of participant information.
+- Match report lookup checks regular results and competition/national tournament archives, and knockout match cards open the report.
+- Two-legged knockout displays show the 90-minute score, extra-time score, final score, penalties and aggregate separately. Match copy/export uses the same distinction.
+- Save data version raised to 29.
+
+
+## v1.6.35 — season archive, tournament browsing and visual refresh
+- Replaced the duplicate-looking tournament filters with a clear type selector, one tournament selector and clickable season archive chips.
+- Historical league tables are reconstructed from match records of the selected season instead of reusing the current live standings.
+- Added the supplied club crest pack and mapped its logo files into the club asset index.
+- Standardized crest containers and image `object-fit: contain` sizing so logos scale inside fixed boxes without stretching.
+- Redesigned the main simulation screen with a season header, live metrics and refreshed configuration/results panels.

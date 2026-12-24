@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.32</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.35</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
           <div class="brand-mark">FO</div>
           <div><div class="brand-name">FUTSIM <span>OBSIDIAN</span></div><div class="brand-sub">WORLD FOOTBALL SIMULATOR</div></div>
         </div>
-        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.32</div>
+        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.35</div>
       </div>
       <section id="menuHome" class="menu-view active">
         <div class="menu-hero">
@@ -90,7 +90,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.32</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.35</b></div>
       </div>
     </aside>
 
@@ -159,7 +159,19 @@
         </section>
 
         <section id="page-simulation" class="page active">
-          <div class="page-intro"><div><h1>СИМУЛЯЦИЯ <span>СЕЗОНА</span></h1></div></div>
+          <div class="simulation-hero">
+            <div class="simulation-hero-copy">
+              <div class="eyebrow"><span class="eyebrow-line"></span> SEASON CONTROL CENTER</div>
+              <h1>СИМУЛЯЦИЯ <span>СЕЗОНА</span></h1>
+              <div class="simulation-hero-meta"><span class="sim-season-tag">СЕЗОН <b id="simHeroSeason">2018/19</b></span><span id="simHeroScope">ВСЕ ЛИГИ И ТУРНИРЫ</span></div>
+            </div>
+            <div class="simulation-hero-metrics">
+              <div><small>МАТЧИ СЕЗОНА</small><b id="simHeroMatches">0</b></div>
+              <div><small>КЛУБЫ</small><b id="simHeroClubs">0</b></div>
+              <div><small>НЕДЕЛЯ / ТУР</small><b id="simHeroRounds">0 / 0</b></div>
+            </div>
+            <div class="simulation-hero-mark" aria-hidden="true">◉</div>
+          </div>
           <div class="simulation-layout">
             <div class="panel sim-config">
               <div class="panel-head"><h3>Параметры симуляции</h3></div>
@@ -208,17 +220,18 @@
         </section>
 
         <section id="page-transfers" class="page">
-          <div class="page-intro"><div><div class="eyebrow">TRANSFER MARKET</div><h1>ТРАНСФЕРЫ <span>И КОНТРАКТЫ</span></h1><p>Все сделки и предложения. Фильтруй рынок по рейтингу, стоимости и направлению перехода.</p></div><div class="intro-icon">⇄</div></div>
+          <div class="page-intro"><div><div class="eyebrow">TRANSFER MARKET</div><h1>ТРАНСФЕРЫ <span>И КОНТРАКТЫ</span></h1><p>Все сделки и предложения. Фильтруй рынок по стоимости, роли в команде и арендам.</p></div><div class="intro-icon">⇄</div></div>
           <div class="stat-grid compact-stats" id="transferStats"></div>
-          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option></select><select id="transferStatus" class="form-control"><option value="completed" selected>Только состоявшиеся</option><option value="offer">Интересы клубов / предложения</option><option value="all">Все: сделки и интересы</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать предложения</button><button id="copyTransfersBtn" class="btn btn-ghost">Копировать список</button><button id="closeTransferWindowBtn" class="btn btn-primary">Завершить летнее окно</button></div>
+          <div class="panel filter-panel"><div class="search-wrap"><span>⌕</span><input id="transferSearch" class="form-control" placeholder="Игрок, клуб или лига..."></div><select id="transferCategory" class="form-control"><option value="all">Все трансферы</option><option value="rating">Самые рейтинговые</option><option value="value">Самые дорогие</option><option value="offers">Предложения</option><option value="role-starter">Роль: основа</option><option value="role-rotation">Роль: ротация</option><option value="role-youth">Роль: молодёжь U21</option><option value="loan">Аренды</option></select><select id="transferStatus" class="form-control"><option value="completed" selected>Только состоявшиеся</option><option value="offer">Интересы клубов / предложения</option><option value="all">Все: сделки и интересы</option></select><button id="generateOffersBtn" class="btn btn-ghost">Сгенерировать предложения</button><button id="copyTransfersBtn" class="btn btn-ghost">Копировать список</button><button id="closeTransferWindowBtn" class="btn btn-primary">Завершить летнее окно</button></div>
           <div id="transferWindowStatus" class="panel transfer-window-status"></div><div class="panel table-panel"><div class="table-toolbar"><span id="transferSummary">СОСТОЯВШИЕСЯ ПЕРЕХОДЫ</span><span class="muted-label">СДЕЛКИ И ПРЕДЛОЖЕНИЯ</span></div><div id="transferList" class="transfer-list"></div></div>
         </section>
 
         <section id="page-tables" class="page">
           <div class="page-intro"><div><div class="eyebrow">COMPETITION CENTER</div><h1>ТУРНИРНЫЕ <span>ТАБЛИЦЫ</span></h1><p>Положение команд, бомбардиры, ассистенты, средние оценки и статистика вратарей.</p></div><div class="intro-icon">≋</div></div>
-          <div class="panel table-controls"><select id="tableCategorySelect" class="form-control"><option value="all">Все соревнования</option><option value="leagues">Лиги</option><option value="cups">Кубки</option><option value="national">Сборные</option><option value="international-clubs">Международные клубные</option></select><select id="tableSeasonSelect" class="form-control"><option value="2018/19">Сезон 2018/19</option></select><select id="tableCompetitionSelect" class="form-control"><option value="all">Все турниры · обзор</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option><option value="matches">Матчи выбранного турнира</option></select><button id="copyTableBtn" class="btn btn-ghost">Копировать таблицу</button></div>
+          <div class="panel table-controls"><select id="tableCategorySelect" class="form-control" aria-label="Тип турнира"><option value="all">Тип турнира · все</option><option value="leagues">Лиги</option><option value="cups">Кубки</option><option value="national">Сборные</option><option value="international-clubs">Международные клубные</option></select><select id="tableSeasonSelect" class="form-control hidden" aria-label="Сезон"><option value="2018/19">Сезон 2018/19</option></select><select id="tableCompetitionSelect" class="form-control" aria-label="Турнир"><option value="all">Все турниры</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option><option value="matches">Матчи выбранного турнира</option></select><button id="copyTableBtn" class="btn btn-ghost">Копировать таблицу</button></div>
+          <div id="tableSeasonRail" class="panel table-season-rail"></div>
           <div id="competitionDetails" class="panel competition-details hidden"></div>
-          <div class="panel standings-panel"><div class="panel-head"><div><div class="eyebrow">CURRENT SEASON</div><h3 id="tableTitle">Турнирная таблица</h3></div><span class="muted-label" id="tableSubtitle">2018/19</span></div><div class="table-scroll"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></div>
+          <div class="panel standings-panel"><div class="panel-head"><div><div class="eyebrow">SEASON ARCHIVE</div><h3 id="tableTitle">Турнирная таблица</h3></div><span class="muted-label" id="tableSubtitle">2018/19</span></div><div class="table-scroll"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></div>
           <div class="panel recent-results"><div class="panel-head"><div><div class="eyebrow">MATCH CENTER</div><h3>Последние результаты</h3></div></div><div id="matchResultsList"></div></div>
         </section>
 

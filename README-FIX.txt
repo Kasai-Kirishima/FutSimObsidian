@@ -1,11 +1,9 @@
-FutSim Obsidian v1.6.32 — THE BEST баланс игроков
+FutSim Obsidian v1.6.35 — season archive, club crest pack and simulation screen refresh
 
-Изменения:
-- Вратари снова участвуют в общей номинации «Лучший игрок мира» наравне с полевыми игроками.
-- Сохранена отдельная номинация «Лучший вратарь мира».
-- Вклад вратарей нормализован: сейвы, сухие матчи и средняя оценка учитываются, но не дают автоматического преимущества над голами, передачами и вкладом полевых игроков.
-- Скорректированы рейтинги отдельных матчей: бонусы за сейвы и сухой матч больше не раздувают среднюю оценку киперов.
-- Для завершённых сезонов в сохранениях v1.6.31 текущая церемония THE BEST пересчитывается один раз; история предыдущих сезонов сохраняется.
+- Added clickable season archive navigation for tournaments.
+- Fixed historical league tables to use results from the chosen season.
+- Removed confusing duplicate all-tournament labels.
+- Integrated supplied club crests and standardized logo sizing.
+- Redesigned the main simulation screen.
 
-Версия данных сохранения: 27. Старые сохранения поддерживаются.
-Запуск: открыть index.html в браузере.
+Save compatibility: existing v1.6.34 saves remain supported; no gameplay data migration is required.

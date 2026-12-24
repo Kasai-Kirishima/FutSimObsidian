@@ -292,7 +292,7 @@ window.FO_ENGINE = (() => {
     }
     return {main:createScheduledCompetition(world,name,'domestic',country,pool,startWeek,7,false),qual:null};
   }
-  function compactCompetitionMatch(r){return {id:r.id,season:r.season,leagueId:r.leagueId,leagueName:r.leagueName,tournamentId:r.tournamentId,tournamentName:r.tournamentName,stage:r.stage,date:r.date,home:r.home,away:r.away,homeGoals:r.homeGoals,awayGoals:r.awayGoals,bestPlayer:r.bestPlayer,bestPlayerId:r.bestPlayerId,bestPlayerRating:r.bestPlayerRating,leg:r.leg,group:r.group||null,aggregate:r.aggregate||null,extraTime:r.extraTime||null,penalties:r.penalties||null,penaltyWinner:r.penaltyWinner||null,penaltyWinnerId:r.penaltyWinnerId||null,winnerId:r.winnerId||null};}
+  function compactCompetitionMatch(r){return {id:r.id,season:r.season,leagueId:r.leagueId,leagueName:r.leagueName,tournamentId:r.tournamentId,tournamentName:r.tournamentName,stage:r.stage,date:r.date,homeId:r.homeId||null,awayId:r.awayId||null,home:r.home,away:r.away,homeGoals:r.homeGoals,awayGoals:r.awayGoals,regulationHomeGoals:r.regulationHomeGoals??r.homeGoals,regulationAwayGoals:r.regulationAwayGoals??r.awayGoals,homeManager:r.homeManager||'',awayManager:r.awayManager||'',homeFormation:r.homeFormation||'',awayFormation:r.awayFormation||'',weather:r.weather||'',substitutionLimit:r.substitutionLimit||3,matchdayBenchSize:r.matchdayBenchSize||7,events:Array.isArray(r.events)?r.events.map(x=>({...x})):[],substitutions:Array.isArray(r.substitutions)?r.substitutions.map(compactSubstitution):[],performances:Array.isArray(r.performances)?r.performances.map(x=>({...x})):[],bestPlayer:r.bestPlayer,bestPlayerId:r.bestPlayerId,bestPlayerRating:r.bestPlayerRating,leg:r.leg,group:r.group||null,aggregate:r.aggregate||null,extraTime:r.extraTime?{...r.extraTime}:null,penalties:r.penalties||null,penaltyWinner:r.penaltyWinner||null,penaltyWinnerId:r.penaltyWinnerId||null,winnerId:r.winnerId||null};}
   function initializeSeasonCompetitions(world,reset=false){
     if(!world.competitions)world.competitions=[];world.drawHistory=Array.isArray(world.drawHistory)?world.drawHistory:[];
     if(!reset&&world.competitions.some(c=>c.season===world.season))return world.competitions;
@@ -636,7 +636,7 @@ window.FO_ENGINE = (() => {
       const p=createPlayer({name:r[1],position:r[2],nationality:r[3],age:r[4],rating:r[5],height:r[6],weight:r[7],clubId:club.id,clubName:club.name,leagueId:club.leagueId,leagueName:club.league,source:'curated-2018',isYouth:r[4]<21,style:pick(D.styles[r[2]]),strengths:[pick(D.strengths)],weaknesses:[]});
       players.push(p);playersByClub.get(club.id).push(p);
     }
-    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:27,globalWorldSeasonComplete:false};
+    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:29,globalWorldSeasonComplete:false};
     // Ensure one balanced squad per club in a single indexed pass. This avoids repeatedly
     // filtering the entire 40k-player world while constructing the initial database.
     ensureWorldSquads(world);
@@ -688,7 +688,9 @@ window.FO_ENGINE = (() => {
       p.value=estimateValue(p.rating,p.age,{position:p.position,club});p.wage=estimateWeeklyWage(p.rating,p.age,club);
       world.players.push(p);squad.push(p);if(!index.has(clubId))index.set(clubId,[]);index.get(clubId).push(p);seen.add(normalizeNameKey(name));index.sourceLength=world.players.length;globalNames.sourceLength=world.players.length;
     }
-    if(squad.length<target||squad.some(p=>!p.squadRole||!Array.isArray(p.rotationHistory)))updateSquadRoles(world,clubId);
+    // Recompute ordinary roles even when legacy/default role fields exist. Previously
+    // freshly generated players arrived with 'Резерв' and skipped this assignment.
+    updateSquadRoles(world,clubId);
     return squad;
   }
   function ensureWorldSquads(world){world._squadIndex=null;const index=getSquadIndex(world);for(const c of world.clubs)ensureSquad(world,c.id);return world.players.length;}
@@ -834,7 +836,7 @@ window.FO_ENGINE = (() => {
     if(Math.random()<.34){const cardSide=pick([homeSide,awaySide]),p=pick(cardSide.active);if(p){p.stats.yellow++;if(matchStats.has(p))matchStats.get(p).yellow++;events.push({minute:rand(8,88),text:`Жёлтая карточка · ${p.name}`,type:'yellow'});}}
     if(Math.random()<.035){const cardSide=pick([homeSide,awaySide]),p=pick(cardSide.active);if(p){p.stats.red++;if(matchStats.has(p))matchStats.get(p).red++;events.push({minute:rand(25,88),text:`Удаление · ${p.name}`,type:'red'});}}
     const isTournament=!!fixture.tournamentId;
-    const result={id:uid('m'),date:`${world.season} · ${isTournament?`Неделя ${world.calendarWeek||0}`:`Тур ${(world.rounds[home.leagueId]?.played||0)+1}`}`,season:world.season,leagueId:isTournament?`tournament_${fixture.tournamentId}`:home.leagueId,leagueName:isTournament?fixture.tournamentName:home.league,tournamentId:fixture.tournamentId||null,tournamentName:fixture.tournamentName||null,stage:fixture.stage||null,leg:fixture.leg||null,homeId:home.id,awayId:away.id,home:home.name,away:away.name,homeManager:hp.manager?.name||home.coach||'—',awayManager:ap.manager?.name||away.coach||'—',homeFormation:home.formation,awayFormation:away.formation,homeGoals:hg,awayGoals:ag,weather,events:events.sort((a,b)=>a.minute-b.minute),substitutions:[...homeSide.subs,...awaySide.subs],substitutionLimit:homeSide.subLimit,matchdayBenchSize:homeSide.benchSize,bestPlayer:null};
+    const result={id:uid('m'),date:`${world.season} · ${isTournament?`Неделя ${world.calendarWeek||0}`:`Тур ${(world.rounds[home.leagueId]?.played||0)+1}`}`,season:world.season,leagueId:isTournament?`tournament_${fixture.tournamentId}`:home.leagueId,leagueName:isTournament?fixture.tournamentName:home.league,tournamentId:fixture.tournamentId||null,tournamentName:fixture.tournamentName||null,stage:fixture.stage||null,leg:fixture.leg||null,homeId:home.id,awayId:away.id,home:home.name,away:away.name,homeManager:hp.manager?.name||home.coach||'—',awayManager:ap.manager?.name||away.coach||'—',homeFormation:home.formation,awayFormation:away.formation,homeGoals:hg,awayGoals:ag,regulationHomeGoals:hg,regulationAwayGoals:ag,weather,events:events.sort((a,b)=>a.minute-b.minute),substitutions:[...homeSide.subs,...awaySide.subs],substitutionLimit:homeSide.subLimit,matchdayBenchSize:homeSide.benchSize,bestPlayer:null};
     const all=homeSide.all.concat(awaySide.all);
     const matchScore=(p)=>{const st=matchStats.get(p)||{},won=(st.side==='home'?hg>ag:ag>hg),lost=(st.side==='home'?hg<ag:ag<hg);let impact=(p.lastMatchRating||6)+st.goals*1.18+st.assists*.78+(p.position==='ВРТ'?Math.min(.42,st.saves*.075):0)+(st.cleanSheet&&p.position==='ВРТ'?.24:0)+st.tackles*.05+st.interceptions*.065+st.blocks*.085+(won?.28:lost?-.24:0)-st.yellow*.24-st.red*1.65;
       if((p.position==='ЦЗ'||p.position==='ОПЗ')&&st.tackles+st.interceptions>=5)impact+=.24;return clamp(impact,4,10);};
@@ -907,9 +909,18 @@ window.FO_ENGINE = (() => {
       const step=async()=>{
         try{
           if(token.cancelled){finish({cancelled:true,completed,total:runs,seasonComplete:season.played>=season.total});return;}
-          if(completed>=runs){finish({completed,seasonComplete:season.played>=season.total,stoppedBySelection:requested>0&&season.played>=requested&&season.played<season.total});return;}
+          if(completed>=runs){
+            const stoppedBySelection=requested>0&&season.played>=requested&&season.played<season.total;
+            if(depth==='half'&&!stoppedBySelection&&world.calendarWeek>=8&&world.calendarWeek<=25&&world.transferWindow?.phase!=='winter'){
+              if(world.transferWindow?.status==='open')closeTransferWindow(world,true);
+              openTransferWindow(world,'winter');
+            }else if(depth==='half'&&!stoppedBySelection&&world.calendarWeek>=8&&world.calendarWeek<=25&&world.transferWindow?.phase==='winter'&&world.transferWindow.status!=='open')openTransferWindow(world,'winter');
+            finish({completed,seasonComplete:season.played>=season.total,transferWindow:world.transferWindow,stoppedBySelection});return;
+          }
           const matches=await simulateRoundAsync(world,leagueId,opts);completed++;world.calendarWeek=(Number(world.calendarWeek)||0)+1;processCareerWeek(world);
-          if(onStep)onStep({completed,total:runs,matches,round:season.played});
+          updateTransferWindowCalendar(world,world.calendarWeek);
+          if(world.transferWindow?.status==='open'&&world.calendarWeek%2===0)generateSeasonTransfers(world,leagueId);
+          if(onStep)onStep({completed,total:runs,matches,round:season.played,transferWindow:world.transferWindow});
           setTimeout(step,depth==='season'?16:40);
         }catch(error){if(simulationTokenCache.get(world)===token)simulationTokenCache.delete(world);reject(error);}
       };step();
@@ -996,7 +1007,11 @@ window.FO_ENGINE = (() => {
           if(token.cancelled){finish({cancelled:true,completed,total:totalSteps,seasonComplete:worldSeasonComplete(world),calendarWeek:world.calendarWeek});return;}
           if(completed>=totalSteps){
             const seasonComplete=worldSeasonComplete(world);
-            finish({completed,seasonComplete,calendarWeek:world.calendarWeek,stoppedBySelection:stoppedBySelection&&!seasonComplete&&world.calendarWeek>=requestedStopWeek});return;
+            if(depth==='half'&&!stoppedBySelection&&world.calendarWeek>=8&&world.calendarWeek<=25&&world.transferWindow?.phase!=='winter'){
+              if(world.transferWindow?.status==='open')closeTransferWindow(world,true);
+              openTransferWindow(world,'winter');
+            }else if(depth==='half'&&!stoppedBySelection&&world.calendarWeek>=8&&world.calendarWeek<=25&&world.transferWindow?.phase==='winter'&&world.transferWindow.status!=='open')openTransferWindow(world,'winter');
+            finish({completed,seasonComplete,calendarWeek:world.calendarWeek,transferWindow:world.transferWindow,stoppedBySelection:stoppedBySelection&&!seasonComplete&&world.calendarWeek>=requestedStopWeek});return;
           }
           world.calendarWeek++;
           processCareerWeek(world);
@@ -1052,18 +1067,68 @@ window.FO_ENGINE = (() => {
       else seen.add(key);
     }
   }
+  function countryKey(value){
+    const raw=String(value||'').trim();
+    const localized=D.nationalityAliases?.[raw]||raw;
+    return normalizeNameKey(localized);
+  }
+  function playerPositionGroup(position){
+    if(position==='ВРТ')return 'GK';
+    if(['ЦЗ','ЛЗ','ПЗ'].includes(position))return 'DEF';
+    if(['ОПЗ','ЦП','АПЗ'].includes(position))return 'MID';
+    return 'ATT';
+  }
+  function playerFitForClubStyle(player,club){
+    const style=String(club?.style||'').toLowerCase();
+    const strengths=(player.strengths||[]).map(x=>String(x).toLowerCase());
+    const weaknesses=(player.weaknesses||[]).map(x=>String(x).toLowerCase());
+    const profiles=[
+      {keys:['прессинг','гегенпрессинг','интенсив','высокий прессинг'],good:['выносливость','скорость','ускорение','рабочая дисциплина','отбор','перехваты','командная игра'],bad:['низкая выносливость','недостаток скорости','слабая концентрация']},
+      {keys:['владение','контроль мяча','позицион','короткий пас','комбинац'],good:['короткий пас','первое касание','видение поля','длинный пас','командная игра','хладнокровие'],bad:['слабый пас','плохое первое касание','ошибки под прессингом']},
+      {keys:['контратак','быстрые переходы','вертикаль','быстрые фланги'],good:['скорость','ускорение','дриблинг','завершение атак','первое касание'],bad:['недостаток скорости','плохое завершение']},
+      {keys:['оборона','компакт','средний блок','силовые дуэли'],good:['отбор','перехваты','позиционная игра','сила','игра головой','командная игра'],bad:['плохой выбор позиции','слабая игра головой','низкая физическая мощь']},
+      {keys:['фланг','ширина','перегруз'],good:['скорость','ускорение','дриблинг','короткий пас','первое касание'],bad:['недостаток скорости','плохое первое касание']}
+    ];
+    let score=0;
+    profiles.forEach(profile=>{if(profile.keys.some(k=>style.includes(k))){score+=strengths.filter(x=>profile.good.some(k=>x.includes(k))).length*.20;score-=weaknesses.filter(x=>profile.bad.some(k=>x.includes(k))).length*.23;}});
+    const group=playerPositionGroup(player.position);
+    if(group==='GK'&&['игра на выходах','реакция','лидерство'].some(k=>strengths.some(x=>x.includes(k))))score+=.20;
+    if(group==='DEF'&&['отбор','перехваты','позиционная игра'].some(k=>strengths.some(x=>x.includes(k))))score+=.18;
+    if(group==='MID'&&['видение поля','короткий пас','выносливость'].some(k=>strengths.some(x=>x.includes(k))))score+=.18;
+    if(group==='ATT'&&['завершение атак','скорость','дриблинг'].some(k=>strengths.some(x=>x.includes(k))))score+=.18;
+    return clamp(score,-1.1,1.25);
+  }
+  function clubPositionNeed(player,club,info,positionsEquivalent){
+    const group=playerPositionGroup(player.position),groupPlayers=info?.groups?.get(group)||[];
+    const depth=(positionsEquivalent||[player.position]).reduce((n,pos)=>n+(info?.positions?.get(pos)||0),0);
+    const target=group==='GK'?3:group==='DEF'?7:group==='MID'?7:6;
+    const quality=groupPlayers.length?groupPlayers.map(p=>Number(p.rating)||0).sort((a,b)=>b-a).slice(0,Math.min(4,groupPlayers.length)).reduce((n,x)=>n+x,0)/Math.min(4,groupPlayers.length):0;
+    const shortage=clamp((target-depth)*.62,-2.4,3.2);
+    const qualityGap=groupPlayers.length?clamp(((Number(club.power)||60)-quality-5)/7,-.5,2.1):2.1;
+    return {depth,groupDepth:groupPlayers.length,quality,score:clamp(shortage+qualityGap,-2.8,4.8)};
+  }
+  function suggestedTransferRole(player,club,need){
+    const pRating=Number(player.rating)||50,cPower=Number(club.power)||55;
+    if(player.age<=20&&need.score>.8&&pRating<=cPower+1)return 'Молодёжь';
+    if(need.depth<=(player.position==='ВРТ'?1:2)&&pRating>=cPower-6)return 'Основа';
+    if(need.score>=1.35&&pRating>=cPower-8)return 'Основа';
+    if(need.score<-.4||pRating<cPower-12)return 'Ротация';
+    return 'Ротация';
+  }
   function generateSeasonTransfers(world,leagueId){
     if(world.transferWindow&&world.transferWindow.status!=='open')return [];
     world.transfers=world.transfers||[];dedupeTransferOffers(world);
     const phase=world.transferWindow?.phase||'summer',season=world.season,week=Number(world.calendarWeek)||0;
     const currentOffers=world.transfers.filter(t=>t.status==='offer'&&t.windowPhase===phase&&t.season===season);
     const existing=new Set(currentOffers.map(transferOfferKey));
-    const offeredPlayers=new Map();currentOffers.forEach(t=>offeredPlayers.set(t.playerId,(offeredPlayers.get(t.playerId)||0)+1));
+    const offeredPlayers=new Map(),clubOfferLoad=new Map();currentOffers.forEach(t=>{offeredPlayers.set(t.playerId,(offeredPlayers.get(t.playerId)||0)+1);clubOfferLoad.set(t.toClubId,(clubOfferLoad.get(t.toClubId)||0)+1);});
+    const clubOfferCap=clamp(Math.ceil((world.players.length/Math.max(1,world.clubs.length))*.34),5,9);
     const clubIndex=getClubIndex(world),squadIndex=getSquadIndex(world),clubSquadInfo=new Map();
     world.clubs.forEach(c=>{
       const squad=(squadIndex.get(c.id)||[]).filter(p=>!p.isRetired);
-      const positions=new Map();squad.forEach(p=>positions.set(p.position,(positions.get(p.position)||0)+1));
-      clubSquadInfo.set(c.id,{size:squad.length,positions});
+      const positions=new Map(),groups=new Map([['GK',[]],['DEF',[]],['MID',[]],['ATT',[]]]);
+      squad.forEach(p=>{positions.set(p.position,(positions.get(p.position)||0)+1);groups.get(playerPositionGroup(p.position)).push(p);});
+      clubSquadInfo.set(c.id,{size:squad.length,positions,groups});
     });
     const proactivePlayers=new Set();
     const pool=world.players.filter(p=>{
@@ -1098,42 +1163,80 @@ window.FO_ENGINE = (() => {
         if(p.age>=33&&power-p.rating>5&&p.rating<86)return false;
         if(p.age>=30&&p.age<33&&power-p.rating>11&&p.rating<83)return false;
         if(p.age<21&&power-p.rating>18&&currentReputation>power+12)return false;
-        const info=clubSquadInfo.get(club.id)||{size:0,positions:new Map()};
+        const info=clubSquadInfo.get(club.id)||{size:0,positions:new Map(),groups:new Map()};
         if(info.size>targetSquadSize(club)+2)return false;
-        const equivalent=positionsEquivalent(p.position),depth=equivalent.reduce((n,pos)=>n+(info.positions.get(pos)||0),0);
+        const equivalent=positionsEquivalent(p.position),need=clubPositionNeed(p,club,info,equivalent);
+        if(need.score< -1.25&&p.rating<power+5)return false;
+        const depth=need.depth;
         if(depth>=(p.position==='ВРТ'?3:7)&&p.rating<86&&power<=(Number(current.power)||60)+8)return false;
         if(p.rating>=87&&leagueFinanceFactor(club)<.48)return false;
         if(p.rating>=82&&leagueFinanceFactor(club)<.30)return false;
-        const sameCountry=club.country===current.country;
-        const sameRegion=club.region===current.region;
-        if(!sameCountry&&!sameRegion&&p.rating<84)return false;
+        if((clubOfferLoad.get(club.id)||0)>=clubOfferCap)return false;
         return true;
       });
       const ranked=candidates.map(club=>{
         const fee=calculateTransferFee(p,club,current),budget=Math.max(0,Number(club.budget??estimateClubBudget(club))||0);
         if(fee>Math.min(budget*.88,Math.max(0,(Number(p.value)||0)*1.24)))return null;
         const wage=estimateWeeklyWage(p.rating,p.age,club);
-        const info=clubSquadInfo.get(club.id)||{positions:new Map()};
-        const equivalent=positionsEquivalent(p.position),depth=equivalent.reduce((n,pos)=>n+(info.positions.get(pos)||0),0);
-        const need=depth<=(p.position==='ВРТ'?2:5)?2.2:0;
+        const info=clubSquadInfo.get(club.id)||{positions:new Map(),groups:new Map()};
+        const equivalent=positionsEquivalent(p.position),need=clubPositionNeed(p,club,info,equivalent);
         const sameCountry=club.country===current.country,sameRegion=club.region===current.region;
+        const nationalityFit=countryKey(p.nationality)===countryKey(club.country);
         const upward=(Number(club.reputation||club.power)||60)-currentReputation;
         const budgetStrength=Math.min(2.5,Math.log1p(budget)/Math.log(80));
-        const interest=upward*.095+(Number(club.power)-p.rating)*.018+need+(sameCountry?.45:sameRegion?.25:0)+(wantsMove?2.25:0)+(p.age<23&&upward>8?.55:0)+(Number(p.seasonsAtClub||0)>=5?.8:0)+budgetStrength*.65+leagueFinanceFactor(club)*1.15-fee/Math.max(1,budget)*.75+Math.random()*.75;
-        return {club,fee,wage,interest,depth};
+        const styleFit=playerFitForClubStyle(p,club);
+        const loadPenalty=(clubOfferLoad.get(club.id)||0)*.48;
+        const nationalFit=(sameCountry?.22:sameRegion?.10:0)+(nationalityFit?.24:0);
+        const interest=upward*.07+(Number(club.power)-p.rating)*.012+need.score*1.12+styleFit+nationalFit+(wantsMove?1.75:0)+(p.age<23&&upward>8?.35:0)+(Number(p.seasonsAtClub||0)>=5?.55:0)+budgetStrength*.55+leagueFinanceFactor(club)*.85-fee/Math.max(1,budget)*.75-loadPenalty+Math.random()*.45;
+        return {club,fee,wage,interest,depth:need.depth,need};
       }).filter(Boolean).sort((a,b)=>b.interest-a.interest);
       let added=0;
       const offerLimit=p.transferRequest?4:p.rating>=90?4:p.rating>=85?3:p.rating>=80?2:1;
       for(const item of ranked){
         if(added>=offerLimit)break;
-        const {club,fee,wage,interest}=item,key=`${season}|${phase}|${p.id}|${club.id}`;
-        if(existing.has(key))continue;
-        const role=club.power>p.rating+7?'Ротация':club.power<p.rating-9?'Основа':p.age<21?'Молодёжь':'Ротация';
+        const {club,fee,wage,interest,need}=item,key=`${season}|${phase}|${p.id}|${club.id}`;
+        if(existing.has(key)||(clubOfferLoad.get(club.id)||0)>=clubOfferCap)continue;
+        const role=suggestedTransferRole(p,club,need||{depth:0,score:0});
         const reason=p.transferRequest?'Игрок запросил переход':p.contractYears<=1?'Скорое окончание контракта':(p.morale||70)<49?'Недовольство ролью в команде':lowPlayingTime?'Недостаток игрового времени':Number(p.seasonsAtClub||0)>=5?'Интерес к новому этапу карьеры':'План развития молодого футболиста';
         offers.push({id:uid('t'),playerId:p.id,playerName:p.name,fromClubId:p.clubId,fromClub:current.name,toClubId:club.id,toClub:club.name,fee,wage:Math.round(wage/50)*50,years:p.age<21?rand(3,5):p.age<25?rand(3,5):p.age<29?rand(3,4):p.age<33?rand(2,3):rand(1,2),role,contractTerms:proposedContractTerms(wage),reason,status:'offer',rating:p.rating,age:p.age,marketValue:p.value,contractYearsLeft:p.contractYears||0,windowPhase:phase,season,clubPower:club.power,playerInterest:Number(interest.toFixed(2)),createdWeek:week});
-        existing.add(key);added++;
+        existing.add(key);clubOfferLoad.set(club.id,(clubOfferLoad.get(club.id)||0)+1);added++;
       }
     });
+    // Loan market: young players with little first-team football are sent to clubs
+    // that actually have room and a suitable level at the player's position.
+    if(world.transferWindow&&(world.transferWindow.loanScanWeek==null||week-Number(world.transferWindow.loanScanWeek)>=4)){
+      // Re-scan the loan market during a long window, and use the age flag rather
+      // than squadRole: in older databases many under-21 players were labelled reserve.
+      world.transferWindow.loanScanWeek=week;
+      const loanPool=world.players.filter(p=>p.clubId&&!p.isRetired&&!p.blockTransfers&&!p.loan&&p.age>=17&&p.age<=23)
+        .map(p=>({p,apps:Number(p.stats?.apps)||0,minutes:Number(p.stats?.minutes)||0}))
+        .filter(x=>week<5?(x.p.age<=20&&['Молодёжь','Резерв'].includes(x.p.squadRole)):(x.minutes<Math.max(360,week*42)||x.apps<Math.max(5,week*.28)))
+        .sort((a,b)=>(a.minutes-b.minutes)+(a.p.age-b.p.age)*2).slice(0,180);
+      const maxLoanOffers=Math.min(24,Math.max(8,Math.ceil(loanPool.length*.15)));let loanAdded=0;
+      loanPool.forEach(({p})=>{
+        if(loanAdded>=maxLoanOffers)return;
+        const parent=clubIndex.get(p.clubId);if(!parent)return;
+        const equivalents=positionsEquivalent(p.position);
+        const targets=world.clubs.filter(club=>club.id!==p.clubId&&(clubOfferLoad.get(club.id)||0)<clubOfferCap+3)
+          .map(club=>{
+            const info=clubSquadInfo.get(club.id)||{size:0,positions:new Map(),groups:new Map()};
+            if(info.size>targetSquadSize(club)+2)return null;
+            const need=clubPositionNeed(p,club,info,equivalents),gap=(Number(club.power)||55)-(Number(p.rating)||50);
+            if(gap < -22 || gap > 15 || need.score<-.25)return null;
+            const sameCountry=club.country===parent.country,sameRegion=club.region===parent.region;
+            const nationalityFit=countryKey(p.nationality)===countryKey(club.country);
+            const styleFit=playerFitForClubStyle(p,club);
+            const score=need.score*1.65+styleFit+(sameCountry?.20:sameRegion?.08:0)+(nationalityFit?.18:0)-Math.abs(gap-1)*.055+leagueFinanceFactor(club)*.25-(clubOfferLoad.get(club.id)||0)*.25+Math.random()*.35;
+            return {club,need,score};
+          }).filter(Boolean).sort((a,b)=>b.score-a.score);
+        const target=targets[0];if(!target)return;
+        const club=target.club,key=`${season}|${phase}|${p.id}|${club.id}`;if(existing.has(key))return;
+        const share=.60,wage=Math.round((Number(p.wage)||estimateWeeklyWage(p.rating,p.age,parent))*share/50)*50;
+        const role=suggestedTransferRole(p,club,target.need);
+        offers.push({id:uid('t'),playerId:p.id,playerName:p.name,fromClubId:parent.id,fromClub:parent.name,toClubId:club.id,toClub:club.name,fee:0,wage,wageShare:share,years:1,type:'loan',isLoan:true,role,contractTerms:proposedContractTerms(wage),reason:'Аренда для получения регулярной игровой практики',status:'offer',rating:p.rating,age:p.age,marketValue:p.value,contractYearsLeft:p.contractYears||0,windowPhase:phase,season,clubPower:club.power,playerInterest:Number(target.score.toFixed(2)),createdWeek:week});
+        existing.add(key);clubOfferLoad.set(club.id,(clubOfferLoad.get(club.id)||0)+1);loanAdded++;
+      });
+    }
     // Scan the free-agent market once per window. Elite free agents are included and
     // several financially suitable clubs can compete for the same player.
     if(world.transferWindow&&!world.transferWindow.freeAgentScanDone){
@@ -1150,22 +1253,27 @@ window.FO_ENGINE = (() => {
           const power=Number(club.power)||55, gap=Math.abs(power-fa.rating);
           const annualWage=estimateWeeklyWage(fa.rating,fa.age,club)*52/1_000_000;
           if(gap>(fa.rating>=88?25:fa.rating>=82?21:18)||budget<Math.max(.5,annualWage*1.35)||leagueFinanceFactor(club)<(fa.rating>=88?.38:.20))return null;
-          const squad=(clubSquadInfo.get(club.id)||{size:0}).size||0;
-          if(squad>targetSquadSize(club)+2)return null;
-          const score=-(gap*.72)+Math.log1p(budget)*1.45+leagueFinanceFactor(club)*9+(Number(club.reputation||club.power||55))*.035-(clubLoad.get(club.id)||0)*2.2+Math.random()*2.2;
-          return {club,budget,annualWage,score};
+          const info=clubSquadInfo.get(club.id)||{size:0,positions:new Map(),groups:new Map()};
+          if(info.size>targetSquadSize(club)+2||(clubOfferLoad.get(club.id)||0)>=clubOfferCap+2)return null;
+          const equivalent=fa.position==='ВРТ'?['ВРТ']:['ЦЗ','ЛЗ','ПЗ'].includes(fa.position)?['ЦЗ','ЛЗ','ПЗ']:['ОПЗ','ЦП','АПЗ'].includes(fa.position)?['ОПЗ','ЦП','АПЗ']:['ЛВ','ПВ','ФРВ','НАП'];
+          const need=clubPositionNeed(fa,club,info,equivalent),styleFit=playerFitForClubStyle(fa,club);
+          if(need.score<-.9&&fa.rating<club.power+4)return null;
+          const nationalityFit=countryKey(fa.nationality)===countryKey(club.country);
+          const loadPenalty=(clubOfferLoad.get(club.id)||0)*1.55;
+          const score=-(gap*.62)+Math.log1p(budget)*1.05+leagueFinanceFactor(club)*6+(Number(club.reputation||club.power||55))*.025+need.score*1.4+styleFit+(nationalityFit?.28:0)-loadPenalty+Math.random()*1.3;
+          return {club,budget,annualWage,score,need};
         }).filter(Boolean).sort((a,b)=>b.score-a.score);
-        const limit=fa.rating>=90?5:fa.rating>=85?4:fa.rating>=80?3:2;
+        const limit=fa.rating>=90?4:fa.rating>=85?3:fa.rating>=80?2:1;
         let count=0;
         for(const item of eligible){
           if(count>=limit)break;
-          const {club,budget}=item,key=`${season}|${phase}|${fa.id}|${club.id}`;
-          if(existing.has(key))continue;
+          const {club,budget,need}=item,key=`${season}|${phase}|${fa.id}|${club.id}`;
+          if(existing.has(key)||(clubOfferLoad.get(club.id)||0)>=clubOfferCap+2)continue;
           const wage=Math.round(estimateWeeklyWage(fa.rating,fa.age,club)/50)*50;
           const years=fa.age>=35?rand(1,2):fa.age>=31?rand(1,3):rand(2,4);
-          const role=club.power>=fa.rating+7?'Ротация':club.power<=fa.rating-9?'Основа':'Ротация';
+          const role=suggestedTransferRole(fa,club,need||{depth:0,score:0});
           offers.push({id:uid('t'),playerId:fa.id,playerName:fa.name,fromClubId:null,fromClub:'Свободный агент',toClubId:club.id,toClub:club.name,fee:0,wage,years,role,contractTerms:proposedContractTerms(wage),reason:'Подписание свободного агента',status:'offer',rating:fa.rating,age:fa.age,marketValue:fa.value,contractYearsLeft:0,windowPhase:phase,season,clubPower:club.power,playerInterest:Number(item.score.toFixed(2)),createdWeek:week});
-          existing.add(key);clubLoad.set(club.id,(clubLoad.get(club.id)||0)+1);count++;
+          existing.add(key);clubLoad.set(club.id,(clubLoad.get(club.id)||0)+1);clubOfferLoad.set(club.id,(clubOfferLoad.get(club.id)||0)+1);count++;
         }
       });
     }
@@ -1188,7 +1296,7 @@ window.FO_ENGINE = (() => {
       p.loan={parentClubId:seller.id,parentClubName:seller.name,parentLeagueId:seller.leagueId,parentLeagueName:seller.league,parentWage:Number(p.wage)||0,parentRole:p.squadRole||'Ротация',parentRoleManual:!!p.squadRoleManual,parentSeasonsAtClub:Number(p.seasonsAtClub)||0,loanClubId:club.id,loanClubName:club.name,startedSeason:world.season,returnWeek:34,wageShare:share,loanFee:fee};
       p.loanHistory.unshift({season:world.season,from:seller.name,to:club.name,fee,until:'Конец сезона'});
       p.clubId=club.id;p.clubName=club.name;p.leagueId=club.leagueId;p.leagueName=club.league;p.wage=Math.round((Number(p.wage)||0)*share/50)*50;
-      p.squadRole=['Основа','Ротация','Резерв'].includes(t.role)?t.role:'Ротация';p.squadRoleManual=true;p.fatigue=0;
+      p.squadRole=p.age<21&&t.role==='Молодёжь'?'Молодёжь':(['Основа','Ротация','Резерв'].includes(t.role)?t.role:'Ротация');p.squadRoleManual=true;p.fatigue=0;
       if(world._squadIndex instanceof Map){const oldList=world._squadIndex.get(oldClubId)||[];const at=oldList.indexOf(p);if(at>=0)oldList.splice(at,1);if(!world._squadIndex.has(club.id))world._squadIndex.set(club.id,[]);world._squadIndex.get(club.id).push(p);}
       updateSquadRoles(world,club.id);updateSquadRoles(world,seller.id);
       t.status='completed';t.completedAt=Date.now();t.actualFee=fee;t.isLoan=true;
@@ -1204,7 +1312,7 @@ window.FO_ENGINE = (() => {
     const phase=window.phase;
     p.transferHistory.unshift({date:`${world.season} · ${phase==='winter'?'зима':'лето'}`,from:seller?.name||'Без клуба',to:club.name,fee,season:world.season,phase});
     p.clubId=club.id;p.clubName=club.name;p.leagueId=club.leagueId;p.leagueName=club.league;p.wage=t.wage;p.contractYears=t.years;p.contractStartSeason=world.season;p.contractExpiredSeason=null;applyContractTerms(p,terms);p.fatigue=0;p.injury=null;
-    p.squadRole=['Основа','Ротация','Резерв','Молодёжь'].includes(t.role)?t.role:(club.power>=p.rating+6?'Ротация':club.power<=p.rating-8?'Основа':(p.age<21?'Молодёжь':'Ротация'));p.squadRoleManual=true;
+    p.squadRole=p.age<21&&t.role==='Молодёжь'?'Молодёжь':(['Основа','Ротация','Резерв'].includes(t.role)?t.role:(club.power>=p.rating+6?'Ротация':club.power<=p.rating-8?'Основа':'Ротация'));p.squadRoleManual=true;
     p.contractHistory=Array.isArray(p.contractHistory)?p.contractHistory:[];p.contractHistory.unshift({season:world.season,club:club.name,years:t.years,wage:t.wage,role:p.squadRole,kind:'transfer',contractTerms:{...terms}});
     if(world._squadIndex instanceof Map){const oldList=world._squadIndex.get(oldClubId)||[];const at=oldList.indexOf(p);if(at>=0)oldList.splice(at,1);if(!world._squadIndex.has(club.id))world._squadIndex.set(club.id,[]);world._squadIndex.get(club.id).push(p);}
     p.value=estimateValue(p.rating,p.age,{position:p.position,club});
@@ -1220,21 +1328,29 @@ window.FO_ENGINE = (() => {
     const budgetOf=c=>Math.max(.25,Number(c.budget??estimateClubBudget(c))||.25);
     const rated=Number(player.rating)||50,releaseClause=Math.max(0,Number(player.contractTerms?.releaseClause)||0);
     const maxGap=rated>=90?30:rated>=85?26:20;
+    const squadInfo=new Map(world.clubs.map(c=>[c.id,{positions:new Map(),groups:new Map([['GK',[]],['DEF',[]],['MID',[]],['ATT',[]]])}]));
+    world.players.forEach(x=>{if(!x.clubId||x.isRetired)return;const info=squadInfo.get(x.clubId);if(!info)return;info.positions.set(x.position,(info.positions.get(x.position)||0)+1);info.groups.get(playerPositionGroup(x.position)).push(x);});
     const ordered=world.clubs.filter(c=>!current||c.id!==current.id).map(club=>{
       const budget=budgetOf(club),distance=Math.abs((Number(club.power)||60)-rated);
       const fee=calculateTransferFee(player,club,current),wage=estimateWeeklyWage(rated,player.age,club);
       const wageLoad=wage*52/1_000_000;
       const affordable=budget>=Math.max(fee,releaseClause/1_000_000)+wageLoad*.45;
       const finance=leagueFinanceFactor(club),reputation=Number(club.reputation||club.power||60);
-      const score=distance*.78-Math.log1p(budget)*1.45-finance*8-reputation*.025+(club.power<rated-10?2:0)+Math.random()*1.3;
-      return {club,distance,budget,fee,wage,score,affordable};
-    }).filter(x=>x.distance<=maxGap&&x.affordable&&(rated<87||leagueFinanceFactor(x.club)>=.30)).sort((a,b)=>a.score-b.score);
+      const info=squadInfo.get(club.id)||{positions:new Map(),groups:new Map()};
+      const equivalents=player.position==='ВРТ'?['ВРТ']:['ЦЗ','ЛЗ','ПЗ'].includes(player.position)?['ЦЗ','ЛЗ','ПЗ']:['ОПЗ','ЦП','АПЗ'].includes(player.position)?['ОПЗ','ЦП','АПЗ']:['ЛВ','ПВ','ФРВ','НАП'];
+      const need=clubPositionNeed(player,club,info,equivalents),styleFit=playerFitForClubStyle(player,club);
+      const sameCountry=current&&club.country===current.country,sameRegion=current&&club.region===current.region;
+      const load=(world.transfers||[]).filter(t=>t.status==='offer'&&t.toClubId===club.id&&t.windowPhase===world.transferWindow?.phase&&t.season===world.season).length;
+      const roleCap=(Number(club.power)||60)>=88?11:(Number(club.power)||60)>=78?9:7;
+      const nationalityFit=countryKey(player.nationality)===countryKey(club.country);
+      const score=distance*.56-Math.log1p(budget)*1.05-finance*5-reputation*.018-need.score*1.75-styleFit-(sameCountry?.28:sameRegion?.12:0)-(nationalityFit?.20:0)+load*1.65+Math.random()*.8;
+      return {club,distance,budget,fee,wage,score,affordable,need,load,roleCap};
+    }).filter(x=>x.distance<=maxGap&&x.affordable&&x.load<x.roleCap&&(x.need.score>-1.15||x.distance<=7)&&(rated<87||leagueFinanceFactor(x.club)>=.30)).sort((a,b)=>a.score-b.score);
     const shortlist=ordered.slice(0,rated>=90?5:rated>=85?4:3);
-    const offers=shortlist.map(({club,budget,fee:rawFee,wage})=>{
+    const offers=shortlist.map(({club,budget,fee:rawFee,wage,need})=>{
       if(releaseClause>0&&budget<releaseClause/1_000_000)return null;
       const fee=player.contractYears<=0?0:releaseClause>0?rawFee:Math.min(rawFee||0,Math.max(.02,Math.round(budget*.90*100)/100));
-      const role=club.power>rated+7?'Ротация':club.power<rated-9?'Основа':(player.age<21?'Молодёжь':'Ротация');
-      const reason=player.age<21?'План развития молодого футболиста':club.power>rated+8?'Усиление основного состава':fee===0?'Возможность подписания без трансферной компенсации':'Усиление состава';
+      const role=suggestedTransferRole(player,club,need||{depth:0,score:0});      const reason=player.age<21?'План развития молодого футболиста':club.power>rated+8?'Усиление основного состава':fee===0?'Возможность подписания без трансферной компенсации':'Усиление состава';
       const years=player.age<21?rand(3,5):player.age<25?rand(3,5):player.age<29?rand(3,4):player.age<33?rand(2,3):rand(1,2);
       return {id:uid('offer'),clubId:club.id,clubName:club.name,league:club.league,fee,wage,years,role,reason,offerType:'permanent',type:'permanent'};
     }).filter(Boolean);
@@ -1291,7 +1407,7 @@ window.FO_ENGINE = (() => {
     const player=world.players.find(p=>p.id===playerId),club=player&&world.clubs.find(c=>c.id===player.clubId);
     if(!player||!club||player.isRetired)return {status:'rejected',message:'Сейчас нельзя вести переговоры по контракту'};
     const years=clamp(Math.round(Number(proposal.years)||3),1,5);
-    const role=['Основа','Ротация','Резерв','Молодёжь'].includes(proposal.role)?proposal.role:(player.squadRole||'Ротация');
+    const requestedRole=['Основа','Ротация','Резерв','Молодёжь'].includes(proposal.role)?proposal.role:(player.squadRole||'Ротация');const role=player.age<21?requestedRole:(requestedRole==='Молодёжь'?'Ротация':requestedRole);
     const currentWage=Math.max(100,Number(player.wage)||estimateWeeklyWage(player.rating,player.age,club));
     const requestedWage=Math.max(100,Math.round((Number(proposal.wage)||currentWage)/50)*50);
     const requestedTerms=normalizeContractTermsData(proposal);
@@ -1331,7 +1447,7 @@ window.FO_ENGINE = (() => {
     const player=world.players.find(p=>p.id===playerId),pending=player?.contractNegotiation;
     if(!player||!pending||pending.status!=='counter'||!pending.counterOffer)return false;
     const club=world.clubs.find(c=>c.id===player.clubId);if(!club)return false;
-    const offer=pending.counterOffer,terms=normalizeContractTermsData(offer),signingCost=terms.signingBonus/1_000_000,budget=Number(club.budget??estimateClubBudget(club));
+    const offer=pending.counterOffer;if(player.age>=21&&offer.role==='Молодёжь')offer.role='Ротация';const terms=normalizeContractTermsData(offer),signingCost=terms.signingBonus/1_000_000,budget=Number(club.budget??estimateClubBudget(club));
     if(signingCost>budget)return false;club.budget=Math.max(0,budget-signingCost);
     player.contractHistory=Array.isArray(player.contractHistory)?player.contractHistory:[];
     player.contractHistory.unshift({season:world.season,club:club.name,years:offer.years,wage:offer.wage,role:offer.role,kind:'renewal-counter',contractTerms:{...terms}});
@@ -1347,7 +1463,7 @@ window.FO_ENGINE = (() => {
     const years=clamp(Math.round(Number(proposal.years)||offer.years||3),1,5);
     const buyer=world.clubs.find(c=>c.id===offer.toClubId);if(!buyer)return {status:'rejected',message:'Клуб больше не найден'};
     const ceiling=Math.max(Number(offer.wage)||100,Math.round((Number(offer.wage)||100)*(buyer.power>=85?1.3:buyer.power>=70?1.22:1.15)/50)*50);
-    const role=['Основа','Ротация','Резерв','Молодёжь'].includes(proposal.role)?proposal.role:(offer.role||'Ротация');
+    const targetPlayer=world.players.find(p=>p.id===offer.playerId);const requestedRole=['Основа','Ротация','Резерв','Молодёжь'].includes(proposal.role)?proposal.role:(offer.role||'Ротация');const role=targetPlayer?.age<21?requestedRole:(requestedRole==='Молодёжь'?'Ротация':requestedRole);
     const terms=normalizeContractTermsData(proposal),bonusLoad=terms.signingBonus/Math.max(52,years*52)+terms.appearanceBonus*.10+terms.goalBonus*.16+terms.assistBonus*.12+terms.cleanSheetBonus*.08;
     const bonusCeiling=ceiling*.25;
     if(wage<=ceiling&&bonusLoad<=bonusCeiling){offer.wage=wage;offer.years=years;offer.role=role;offer.contractTerms=terms;offer.playerNegotiatedTerms=true;offer.negotiatedAt=Date.now();return {status:'accepted',wage,years,contractTerms:terms,message:'Клуб принял новые условия личного контракта. Теперь можно завершить переход.'};}
@@ -1356,7 +1472,7 @@ window.FO_ENGINE = (() => {
   }
   function acceptTransferCounterTerms(world,transferId){
     const offer=world.transfers.find(t=>t.id===transferId&&t.status==='offer');if(!offer||!offer.counterTerms)return false;
-    offer.wage=offer.counterTerms.wage;offer.years=offer.counterTerms.years;if(offer.counterTerms.role)offer.role=offer.counterTerms.role;offer.contractTerms=normalizeContractTermsData(offer.counterTerms.contractTerms||{});offer.playerNegotiatedTerms=true;offer.negotiatedAt=Date.now();delete offer.counterTerms;return true;
+    offer.wage=offer.counterTerms.wage;offer.years=offer.counterTerms.years;if(offer.counterTerms.role)offer.role=offer.counterTerms.role;const player=world.players.find(p=>p.id===offer.playerId);if(player?.age>=21&&offer.role==='Молодёжь')offer.role='Ротация';offer.contractTerms=normalizeContractTermsData(offer.counterTerms.contractTerms||{});offer.playerNegotiatedTerms=true;offer.negotiatedAt=Date.now();delete offer.counterTerms;return true;
   }
 
   function finishSeason(world,leagueId){
@@ -1656,7 +1772,7 @@ window.FO_ENGINE = (() => {
       }
       if(!p.isRetired&&(!Number.isFinite(Number(p.wage))||Number(p.wage)<=0))p.wage=estimateWeeklyWage(p.rating,p.age,c);
     });
-    world.rounds=world.rounds||{};world.results=world.results||[];if(world.resultsOrder!=='chronological'){world.results.reverse();world.resultsOrder='chronological';}world.results.forEach(r=>{if(Array.isArray(r.substitutions))r.substitutions=r.substitutions.map(compactSubstitution);});world.competitions=(world.competitions||[]).map(c=>({...c,matchLog:Array.isArray(c.matchLog)?c.matchLog:world.results.filter(r=>r.tournamentId===c.id).map(compactCompetitionMatch)}));world.transfers=world.transfers||[];world.news=world.news||[];world.awards=world.awards||[];world.trophies=world.trophies||[];world.beastHistory=world.beastHistory||[];world.transfers.forEach(t=>{if(!t.type)t.type='permanent';if(t.status==='completed'&&!t.actualFee&&Number.isFinite(Number(t.fee)))t.actualFee=Number(t.fee);if(t.status==='offer'&&!t.contractTerms)t.contractTerms=proposedContractTerms(t.wage);});
+    world.rounds=world.rounds||{};world.results=world.results||[];if(world.resultsOrder!=='chronological'){world.results.reverse();world.resultsOrder='chronological';}world.results.forEach(r=>{if(Array.isArray(r.substitutions))r.substitutions=r.substitutions.map(compactSubstitution);});const fullMatchById=new Map(world.results.map(r=>[r.id,r]));world.competitions=(world.competitions||[]).map(c=>({...c,matchLog:(Array.isArray(c.matchLog)?c.matchLog:world.results.filter(r=>r.tournamentId===c.id)).map(m=>compactCompetitionMatch(fullMatchById.get(m.id)||m))}));world.transfers=world.transfers||[];world.news=world.news||[];world.awards=world.awards||[];world.trophies=world.trophies||[];world.beastHistory=world.beastHistory||[];world.transfers.forEach(t=>{if(!t.type)t.type='permanent';if(t.status==='completed'&&!t.actualFee&&Number.isFinite(Number(t.fee)))t.actualFee=Number(t.fee);if(t.status==='offer'&&!t.contractTerms)t.contractTerms=proposedContractTerms(t.wage);});
     const completedSeen=new Set();world.transfers=world.transfers.filter(t=>{if(t.status!=='completed')return true;const key=[t.playerId,t.fromClubId||t.fromClub,t.toClubId||t.toClub,t.season,t.windowPhase||t.phase].join('|');if(completedSeen.has(key))return false;completedSeen.add(key);return true;});dedupeTransferOffers(world);world.retiredPlayers=world.retiredPlayers||[];world.countryCoefficients=world.countryCoefficients||{};world.clubCoefficients=world.clubCoefficients||{};world.continentalHistory=world.continentalHistory||[];world.nationalTournamentHistory=world.nationalTournamentHistory||[];world.competitions=world.competitions||[];world.managers=world.managers||[];world.transferWindowsLog=world.transferWindowsLog||[];world.calendarWeek=Number(world.calendarWeek)||0;
     ensureManagers(world);if(!world.competitions.some(c=>c.season===world.season))initializeSeasonCompetitions(world,true);
     if(!world.transferWindow)world.transferWindow={phase:'summer',status:'open',openedAtWeek:0,season:world.season};
@@ -1695,7 +1811,7 @@ window.FO_ENGINE = (() => {
       generateBeastAwards(world);
       world.beastRevealState={season:world.season,category:'best_player',revealed:0};
     }
-    world.dataVersion=27;
+    world.dataVersion=29;
     return world;
   }
   const PROMOTION_PAIRS=[
