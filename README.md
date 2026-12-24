@@ -112,3 +112,24 @@
 - Preserved the explicit end-of-season finalization flag during save migration. Older saves where fixtures finished but The Best crashed remain recoverable: after loading, the simulation screen offers season finalization instead of incorrectly marking the save as fully complete.
 - Bumped the save data version to 25; existing saves are migrated without deleting their leagues, players, or results.
 - Verified the full 2018/19 world-season flow, including league and cup completion, national tournaments, coefficient finalization, The Best awards, and club financial settlement; also verified partial-season pause/resume and single-league completion.
+
+
+## v1.6.31 — Simulation controls and The Best balance
+
+- Removed the in-progress “stop after the current week/round” button from the simulation progress panel. The pre-run option to stop at a selected week or round remains available.
+- Separated goalkeepers from the overall Best Player ranking; the general top 30 now contains outfield players only. Goalkeepers compete in their dedicated category.
+- Rebalanced outfield scoring by role, including goals, assists, defensive actions, form, team results, league strength and playing time.
+- Reworked goalkeeper scoring around average rating, per-match clean sheets and saves, team wins, player-of-the-match awards and playing time.
+- Team of the Season now selects its goalkeeper from the keeper ranking and selects ten outfield players independently by role, instead of searching only within the top 30 overall.
+- Bumped save data version to 26. If the current season was already fully finalized, its The Best result is recalculated while earlier award seasons remain intact.
+- Verified syntax, one-round match simulation, ranking role restrictions, complete 4-3-3 team selection, and migration of an already-finalized v1.6.30 save.
+
+
+## v1.6.32 — The Best: goalkeeper and outfield balance
+
+- Goalkeepers are included again in the shared Best Player award, alongside outfield players.
+- The dedicated Best Goalkeeper award remains separate.
+- Goalkeeper production is normalized to the same scoring scale as outfield roles; saves, clean sheets and goalkeeper match grades no longer dominate the overall award.
+- Match ratings use a capped goalkeeper save bonus and a smaller clean-sheet bonus.
+- Completed v1.6.31 saves regenerate the current season's The Best awards once, preserving earlier seasons and removing stale current-season The Best entries before recalculation.
+- Save data version: 27.

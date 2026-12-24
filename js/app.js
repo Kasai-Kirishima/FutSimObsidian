@@ -925,20 +925,18 @@
     openModal('Информация о клубе',body,`<button class="btn btn-ghost" id="clubFollowBtn">${c.watching?'Убрать из наблюдения':'Следить за клубом'} ☆</button><button class="btn btn-ghost" id="clubCopyBtn">Копировать для Discord</button><button class="btn btn-primary" id="clubCloseBtn">Закрыть</button>`);$('#clubCloseBtn').onclick=closeModal;$('#clubFollowBtn').onclick=()=>{c.watching=!c.watching;save();closeModal();renderClubs();toast(c.watching?'Клуб добавлен в наблюдение':'Клуб убран из наблюдения');};$('#clubCopyBtn').onclick=()=>copyText(clubDiscordText(c));
   }
   // Match simulation
-  $('#cancelSimulationBtn').onclick=()=>{const requested=E.cancelSimulation(world);if(!requested){toast('Сейчас нет активной симуляции для остановки');return;}const b=$('#cancelSimulationBtn');b.disabled=true;b.textContent='Остановка после текущего тура…';$('#progressStatus').textContent='Завершается текущая игровая неделя, затем симуляция остановится и сохранит прогресс.';};
   $('#runSimulationBtn').onclick=async()=>{
     const leagueId=$('#simLeague').value,depth=$('#simDepth').value,isWorld=leagueId==='world',useStopPoint=!!$('#simStopPointEnabled')?.checked,stopPoint=Number($('#simStopPoint')?.value)||0,opts={weather:$('#weatherToggle').checked,fatigue:$('#fatigueToggle').checked,tactics:$('#tacticsToggle').checked,chaos:$('#simChaos').value,media:$('#mediaToggle').checked,...(useStopPoint&&stopPoint?(isWorld?{stopAtWeek:stopPoint}:{stopAfterRound:stopPoint}):{})};
     const localSeason=isWorld?null:E.ensureLeague(world,leagueId);
     const needsFinalize=isWorld&&E.worldSeasonComplete(world)&&!world.globalWorldSeasonComplete;
     const needsLeagueFinalize=!isWorld&&localSeason.played>=localSeason.total&&!localSeason._awarded;
     if((isWorld&&E.worldSeasonComplete(world)&&!needsFinalize)||(!isWorld&&localSeason.played>=localSeason.total&&!needsLeagueFinalize)){toast('Сезон уже завершён. Перейди к следующему сезону.');return;}
-    const progress=$('#simulationProgress');progress.classList.remove('hidden');$('#runSimulationBtn').disabled=true;$('#progressLog').innerHTML='';const cancelButton=$('#cancelSimulationBtn');cancelButton.classList.add('hidden');cancelButton.disabled=false;cancelButton.textContent=isWorld?'Остановить после текущей игровой недели':'Остановить после текущего тура';
+    const progress=$('#simulationProgress');progress.classList.remove('hidden');$('#runSimulationBtn').disabled=true;$('#progressLog').innerHTML='';
     const log=()=>{};
     $('#progressTitle').textContent=isWorld?'Мировая симуляция':'Симуляция лиги';$('#progressStatus').textContent='Подготовка';$('#progressBar').style.width='3%';$('#progressPercent').textContent='3%';
     await new Promise(r=>setTimeout(r,350));
     const start=Date.now();let processed=0;
     try{
-    if(!needsFinalize&&!needsLeagueFinalize)cancelButton.classList.remove('hidden');
     if(isWorld){
       world.clubs.forEach(c=>E.ensureSquad(world,c.id));log(`${world.clubs.length.toLocaleString('ru-RU')} клубов · ${D.leagues.length} лиг · составы синхронизированы`);
       log('Мировые чемпионаты запущены параллельно');
@@ -956,11 +954,11 @@
       if(worldSimResult.cancelled){
         $('#progressTitle').textContent='Симуляция остановлена';$('#progressStatus').textContent='Мир сохранён. Можно продолжить симуляцию с текущей игровой недели.';
         log('Остановка выполнена после завершения текущей игровой недели. Прогресс сохранён.');
-        cancelButton.classList.add('hidden');cancelButton.disabled=false;save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();renderAwards();renderNews();return;
+        save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();renderAwards();renderNews();return;
       }
       if(worldSimResult.stoppedBySelection){
         $('#progressTitle').textContent=`Пауза · неделя ${world.calendarWeek}`;$('#progressStatus').textContent='Прогресс сохранён';
-        cancelButton.classList.add('hidden');cancelButton.disabled=false;save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();return;
+        save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();return;
       }
       if(E.worldSeasonComplete(world)){
         let awarded=0;D.leagues.forEach(l=>{const season=world.rounds[l.id];if(season&&!season._awarded){E.finishSeason(world,l.id);season._awarded=true;awarded++;}});
@@ -980,8 +978,8 @@
         $('#progressTitle').textContent=`Тур ${round} / ${season.total}`;$('#progressStatus').textContent=`${Math.round(completed/Math.max(1,total)*100)}%`;processed+=matches.length;
         if(opts.media&&Math.random()<.16){const m=matches[0];if(m)E.addNews(world,'club',`${m.home} — ${m.away}: ${m.homeGoals}:${m.awayGoals}`,`Результат тура вызвал обсуждение среди болельщиков. Лучшим игроком матча признан ${m.bestPlayer||'один из участников'}.`);}
       });
-      if(localSimResult?.stoppedBySelection){$('#progressTitle').textContent=`Пауза · тур ${season.played}`;$('#progressStatus').textContent='Прогресс сохранён';cancelButton.classList.add('hidden');cancelButton.disabled=false;save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();return;}
-      if(localSimResult?.cancelled){$('#progressTitle').textContent='Симуляция остановлена';$('#progressStatus').textContent='Мир сохранён. Можно продолжить с текущего тура.';log('Остановка выполнена после завершения текущего тура. Прогресс сохранён.');cancelButton.classList.add('hidden');cancelButton.disabled=false;save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();return;}
+      if(localSimResult?.stoppedBySelection){$('#progressTitle').textContent=`Пауза · тур ${season.played}`;$('#progressStatus').textContent='Прогресс сохранён';save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();return;}
+      if(localSimResult?.cancelled){$('#progressTitle').textContent='Симуляция остановлена';$('#progressStatus').textContent='Мир сохранён. Можно продолжить с текущего тура.';log('Остановка выполнена после завершения текущего тура. Прогресс сохранён.');save();$('#runSimulationBtn').disabled=false;renderSimulation();renderDashboard();renderTables();renderTransfers();return;}
       if(season.played>=season.total&&!season._awarded){const awards=E.finishSeason(world,leagueId);season._awarded=true;log('Награды турнира, команда сезона и трансферные предложения сформированы');toast(`Сезон завершён · чемпион: ${awards.table[0]?.name||'—'}`);}
       else if(depth==='round')toast(`Тур ${season.played} завершён`);else toast(`Симуляция завершена · обработано ${season.played-startRound} туров`);
       world.lastSimulation={leagueId,depth,at:Date.now()};
@@ -991,12 +989,11 @@
       $('#progressTitle').textContent='Симуляция остановлена';
       $('#progressStatus').textContent='Возникла ошибка. Текущий прогресс мира сохранён.';
       log(`Ошибка: ${error?.message||error}`);
-      $('#runSimulationBtn').disabled=false;cancelButton.classList.add('hidden');cancelButton.disabled=false;cancelButton.textContent='Остановить после текущей игровой недели';
+      $('#runSimulationBtn').disabled=false;
       save();renderSimulation();updateNextSeasonButton();
       toast('Симуляция остановлена из-за ошибки. Прогресс сохранён; можно повторить завершение.');
       return;
     }
-    cancelButton.classList.add('hidden');cancelButton.disabled=false;cancelButton.textContent='Остановить после текущей игровой недели';
     $('#progressBar').style.width='100%';$('#progressPercent').textContent='100%';$('#progressTitle').textContent='Симуляция завершена';$('#progressStatus').textContent='Результаты, таблицы и трансферные данные сохранены';
     save();renderSimulation();updateNextSeasonButton();renderDashboard();renderTables();renderTransfers();renderAwards();renderNews();renderClubs();$('#runSimulationBtn').disabled=false;
     const globalDone=isWorld&&!!world.globalWorldSeasonComplete;if(globalDone)$('#nextSeasonBtn').classList.remove('hidden');else setTimeout(()=>progress.classList.add('hidden'),1800);

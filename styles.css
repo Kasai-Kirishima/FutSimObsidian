@@ -374,7 +374,6 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
 @media(max-width:900px){.draw-layout,.national-team-layout{grid-template-columns:1fr}.draw-event-list,.national-team-list{max-height:320px;grid-template-columns:repeat(2,minmax(0,1fr))}.draw-detail-panel{min-height:360px}}
 @media(max-width:560px){.draw-event-list,.national-team-list{grid-template-columns:1fr}.draw-detail-panel,.national-team-detail{padding:14px}.draw-detail-stats{grid-template-columns:repeat(3,1fr)}.draw-pair{grid-template-columns:22px minmax(0,1fr) 28px minmax(0,1fr);gap:6px;padding:9px}.draw-team b{font-size:11px}.draw-detail-footer{align-items:flex-start;flex-direction:column}.national-detail-hero{grid-template-columns:54px minmax(0,1fr) auto;gap:9px}.national-crest{width:52px;height:52px}.national-detail-hero h2{font-size:24px}.national-strength-bars{grid-template-columns:1fr}.coefficient-tabs{flex-wrap:wrap}.coefficient-tabs #copyCoefficientsBtn{margin-left:0}}
 
-#cancelSimulationBtn{margin-right:auto}
 @media(max-width:620px){.progress-footer{gap:8px;flex-wrap:wrap}.progress-footer .btn{flex:1 1 auto}}
 
 /* v1.6.14 — compact UI, chosen stop point, clear group tables */
