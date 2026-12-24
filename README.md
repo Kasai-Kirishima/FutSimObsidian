@@ -103,3 +103,12 @@
 - Added club crests to contract offer cards.
 - Expanded nationality flag aliases for country coefficients and national-team screens.
 - Reduced generated squad rating inflation and strengthened age/performance-related rating decline. Existing saves receive a one-time generated-player rating normalization (generated players above 88 OVR are brought to 88); real/historical players are not mass-downgraded.
+
+
+## v1.6.30 — Simulation completion and alphabetic citizenship
+
+- Fixed a fatal `ReferenceError` in `generateBeastAwards`: the goalkeeper award formula referenced a loop-local variable outside its scope. It now reads the goalkeeper production score from the candidate's stored components, allowing the season-finalization stage to complete.
+- Sorted citizenship options alphabetically in Russian in both the player filter and the new-player form.
+- Preserved the explicit end-of-season finalization flag during save migration. Older saves where fixtures finished but The Best crashed remain recoverable: after loading, the simulation screen offers season finalization instead of incorrectly marking the save as fully complete.
+- Bumped the save data version to 25; existing saves are migrated without deleting their leagues, players, or results.
+- Verified the full 2018/19 world-season flow, including league and cup completion, national tournaments, coefficient finalization, The Best awards, and club financial settlement; also verified partial-season pause/resume and single-league completion.

@@ -636,7 +636,7 @@ window.FO_ENGINE = (() => {
       const p=createPlayer({name:r[1],position:r[2],nationality:r[3],age:r[4],rating:r[5],height:r[6],weight:r[7],clubId:club.id,clubName:club.name,leagueId:club.leagueId,leagueName:club.league,source:'curated-2018',isYouth:r[4]<21,style:pick(D.styles[r[2]]),strengths:[pick(D.strengths)],weaknesses:[]});
       players.push(p);playersByClub.get(club.id).push(p);
     }
-    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:24,globalWorldSeasonComplete:false};
+    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:25,globalWorldSeasonComplete:false};
     // Ensure one balanced squad per club in a single indexed pass. This avoids repeatedly
     // filtering the entire 40k-player world while constructing the initial database.
     ensureWorldSquads(world);
@@ -1436,7 +1436,7 @@ window.FO_ENGINE = (() => {
     for(const row of eligible){
       const {p,st,score}=row;
       addTop('best_player',row,score);
-      if(positions.best_goalkeeper.has(p.position)){const keeperScore=score*.78+productionScore*.22;addTop('best_goalkeeper',row,keeperScore);}
+      if(positions.best_goalkeeper.has(p.position)){const keeperProduction=Number(row.components?.production)||0;const keeperScore=score*.78+keeperProduction*.22;addTop('best_goalkeeper',row,keeperScore);}
       if(positions.best_defender.has(p.position))addTop('best_defender',row,score);
       if(positions.best_midfielder.has(p.position))addTop('best_midfielder',row,score);
       if(positions.best_forward.has(p.position))addTop('best_forward',row,score);
@@ -1574,6 +1574,9 @@ window.FO_ENGINE = (() => {
   function migrateWorld(world){
     if(!world||!Array.isArray(world.clubs)||!Array.isArray(world.players))return buildInitialWorld();
     const previousDataVersion=Number(world.dataVersion)||0;
+    // Preserve whether the finalization pipeline actually completed. Completed fixtures alone
+    // are not enough: older saves may have stopped while generating The Best awards.
+    const wasGlobalSeasonFinalized=world.globalWorldSeasonComplete===true;
     const known=new Set(world.clubs.map(c=>c.id));
     D.clubs.filter(c=>!known.has(c.id)).forEach(c=>{
       const club={...c,budget:estimateClubBudget(c),financeFactor:leagueFinanceFactor(c),form:c.form||rand(58,86),morale:c.morale||rand(60,88),fatigue:0,injuries:0,played:0,wins:0,draws:0,losses:0,gf:0,ga:0,points:0};
@@ -1652,7 +1655,7 @@ window.FO_ENGINE = (() => {
     })));
     (world.awards||[]).forEach(award=>{if(award.detail)award.detail=String(award.detail).replace(/влияние на команду\s+(\d+(?:\.\d+)?)\s*\/\s*100/gi,(_m,value)=>`влияние на команду ${Math.min(92,Number(value))} / 100`);});
     world.clubs.forEach(c=>{if(!Number.isFinite(Number(c.reputation)))c.reputation=Number(c.power)||55;if(!c.status)c.status=c.reputation>=90?'Мировая элита':c.reputation>=78?'Элитный клуб':c.reputation>=65?'Сильный клуб':c.reputation>=50?'Стабильный клуб':'Развивающийся клуб';});
-    world.dataVersion=24;world.globalWorldSeasonComplete=worldSeasonComplete(world);
+    world.dataVersion=25;world.globalWorldSeasonComplete=wasGlobalSeasonFinalized&&worldSeasonComplete(world);
     return world;
   }
   const PROMOTION_PAIRS=[
