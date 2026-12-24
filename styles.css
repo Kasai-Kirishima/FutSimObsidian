@@ -847,3 +847,40 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
 @media(max-width:600px){.table-controls{grid-template-columns:1fr}.season-rail-chip{min-width:76px;padding:7px 9px}.simulation-hero{padding:20px 16px;gap:18px}.simulation-hero h1{font-size:37px}.simulation-hero-metrics{gap:6px}.simulation-hero-metrics>div{padding:9px 7px}.simulation-hero-metrics b{font-size:21px}.simulation-hero-mark{font-size:100px;opacity:.7}#page-simulation .sim-config,#page-simulation .sim-context,#page-simulation .recent-results{padding:15px}}
 
 #page-simulation .panel-head h3,.simulation-hero-metrics b{font-family:'Arial Narrow',Impact,sans-serif}
+
+/* v1.6.36 — enriched match reports and ordered knockout bracket */
+.match-report-summary{display:flex;flex-direction:column;gap:6px;margin:13px 0;padding:13px 15px;border:1px solid #344653;border-left:3px solid var(--accent);border-radius:9px;background:linear-gradient(110deg,#17242c,#111922);color:#c9d5dc;font-size:12px;line-height:1.5}
+.match-report-summary b{color:#f3f7f9;font-size:14px}
+.match-report-summary small{color:#91a1ad;font-size:10px;line-height:1.5}
+.match-report-section{margin-top:16px}
+.match-team-stats{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg2)}
+.match-team-stats-head,.match-team-stats-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,.9fr) minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px}
+.match-team-stats-head{background:var(--panel2);color:var(--text);font-size:10px}
+.match-team-stats-head span,.match-team-stats-row span{text-align:center;color:var(--muted);font-size:9px}
+.match-team-stats-head b:first-child,.match-team-stats-row b:first-child{text-align:left}
+.match-team-stats-head b:last-child,.match-team-stats-row b:last-child{text-align:right}
+.match-team-stats-row{border-top:1px solid var(--line);font-size:11px;color:var(--text)}
+.match-performances-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.match-team-performances{min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow:hidden}
+.match-team-performances-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--panel2);font-size:11px}
+.match-team-performances-head b{display:flex;align-items:center;gap:7px;min-width:0}
+.match-team-performances-head small{color:var(--muted);white-space:nowrap;font-size:9px}
+.match-player-row{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:4px 8px;padding:8px 10px;border-top:1px solid var(--line);align-items:center}
+.match-player-main{display:flex;justify-content:space-between;gap:7px;min-width:0;align-items:center}
+.match-player-main b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match-player-main small{color:var(--muted);font-size:8px;white-space:nowrap}
+.match-player-rating{grid-column:2;grid-row:1/3;justify-self:end;color:var(--accent);font:700 15px 'Barlow Condensed'}
+.match-player-actions{grid-column:1/-1;color:#9aa9b5;font-size:8px;line-height:1.45;overflow-wrap:anywhere}
+.match-event-list{display:grid;gap:4px}
+.playoff-stage-block{margin:18px 0 20px;padding-top:14px;border-top:1px solid var(--line)}
+.playoff-stage-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.playoff-stage-heading h3{margin:3px 0 0;color:var(--text);font:700 21px 'Barlow Condensed';text-transform:uppercase}
+.playoff-stage-heading>span{font-size:9px;color:var(--muted);white-space:nowrap}
+.playoff-stage-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.playoff-stage-cards .competition-tie-card{min-width:0;margin:0}
+.playoff-stage-cards .competition-tie-head b{line-height:1.35}
+.playoff-stage-cards .single-match-leg{grid-template-columns:minmax(0,1fr)}
+.playoff-stage-cards .tie-leg-link{min-width:0}
+.playoff-stage-cards .tie-leg-link b{line-height:1.45}
+@media(max-width:800px){.match-performances-grid{grid-template-columns:1fr}.playoff-stage-cards{grid-template-columns:1fr}}
+@media(max-width:520px){.match-team-stats-head,.match-team-stats-row{grid-template-columns:minmax(0,1fr) minmax(78px,.8fr) minmax(0,1fr);gap:5px;padding:8px}.match-team-stats-row{font-size:9px}.match-team-stats-row span{font-size:8px}.match-player-main{align-items:flex-start;flex-direction:column;gap:1px}}

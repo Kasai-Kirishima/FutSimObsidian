@@ -1,4 +1,4 @@
-# FutSim Obsidian v1.6.28
+# FutSim Obsidian v1.6.38
 
 ## v1.6.28 — Трансферный рынок и финансовая экономика
 
@@ -168,3 +168,24 @@
 - Added the supplied club crest pack and mapped its logo files into the club asset index.
 - Standardized crest containers and image `object-fit: contain` sizing so logos scale inside fixed boxes without stretching.
 - Redesigned the main simulation screen with a season header, live metrics and refreshed configuration/results panels.
+
+
+## v1.6.36 — contracts, match centre and knockout bracket
+- Expanded the player contract/transfer screen to generate up to six competing club offers per player during an open transfer window; existing market offers are topped up instead of suppressing additional options.
+- Removed the generic explanatory placeholder from match reports.
+- New match records store team-level match metrics: possession, xG, shots, shots on target, corners, fouls, offsides, passes and passing accuracy. These fields are copied into compact tournament match logs and appear in the match report.
+- Expanded match reports with a score narrative, team-stat comparison, player-by-player performance for both sides, event timeline and substitutions.
+- Reworked knockout seeding for non-power-of-two entry counts. Seeded byes now advance the bracket into standard round sizes, avoiding irregular 12/6-team stages.
+- Tournament details now group matches chronologically by round. Two-legged ties are displayed together with first and second legs; one-legged ties and finals display one match. The duplicate long match list is removed from knockout tournament details.
+- UEFA league-phase results are separated by round.
+- Save data version 30; existing v1.6.35 saves are migrated without resetting career progress.
+
+
+## v1.6.38 — The Best, OVR development without potential and Discord exports
+- The Best keeps goalkeepers and outfield players together in the overall award, with a separate goalkeeper award. The common score weighs individual output, form, minutes, club results, league position, trophy achievements and league quality.
+- League quality now blends the league/country tier with the country continental coefficient. Club win rate, points pace, table position and trophies have an explicit effect on the final score.
+- OVR development uses only observed career factors: age, appearances, minutes, average match rating, form, morale and club/league environment. There is no potential value, hidden player-specific ceiling or potential-based calculation.
+- The OVR growth curve slows sharply near elite ratings; age, poor form and low playing time increase the chance of decline. The normal rating ceiling remains 94.
+- Existing saved potential fields are deleted during migration and are never recreated. New players are created without such a field.
+- Expanded Discord-ready exports for player profiles, clubs, tables, transfers, coefficients, awards, match reports and world summaries. Player exports contain season senior/youth statistics, traits, form and career highlights; table exports now include headers and a compact code-block layout.
+- Save data version raised to 33. v1.6.36/v1.6.37 saves migrate without resetting career progress; current-season The Best is recalculated once for finalized saves while older award seasons remain intact.
