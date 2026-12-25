@@ -154,9 +154,10 @@ window.FO_ENGINE = (() => {
     const pos=clean(strengths,D.strengths),neg=clean(weaknesses,D.weaknesses);
     while(pos.length<1){const x=pick(D.strengths.filter(v=>!pos.includes(v)));if(!x)break;pos.push(x);}
     while(neg.length<2){const x=pick(D.weaknesses.filter(v=>!neg.includes(v)));if(!x)break;neg.push(x);}
-    // Each positive trait costs two points; each weakness returns two points.
-    // A small base allowance plus explicit trade-offs prevents all-positive builds.
-    const maxPositive=Math.min(3,Math.floor(neg.length/2));return {strengths:pos.slice(0,Math.max(1,maxPositive)),weaknesses:neg.slice(0,6)};
+    // Each positive trait costs two points; each weakness returns one point.
+    // Keep the same balance rule as the player-creation form, with up to five traits of each type.
+    const maxPositive=Math.min(5,Math.floor((6+neg.length)/2));
+    return {strengths:pos.slice(0,Math.max(1,maxPositive)),weaknesses:neg.slice(0,5)};
   }
   function createPlayer(data={}){
     const rating=clamp(Number(data.rating)||rand(55,78),1,94), age=clamp(Number(data.age)||rand(17,29),14,42);
@@ -646,7 +647,7 @@ window.FO_ENGINE = (() => {
       const p=createPlayer({name:r[1],position:r[2],nationality:r[3],age:r[4],rating:r[5],height:r[6],weight:r[7],clubId:club.id,clubName:club.name,leagueId:club.leagueId,leagueName:club.league,source:'curated-2018',isYouth:r[4]<21,style:pick(D.styles[r[2]]),strengths:[pick(D.strengths)],weaknesses:[]});
       players.push(p);playersByClub.get(club.id).push(p);
     }
-    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:33,globalWorldSeasonComplete:false};
+    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:34,globalWorldSeasonComplete:false};
     // Ensure one balanced squad per club in a single indexed pass. This avoids repeatedly
     // filtering the entire 40k-player world while constructing the initial database.
     ensureWorldSquads(world);
@@ -1877,7 +1878,7 @@ window.FO_ENGINE = (() => {
       });
     }
     (world.players||[]).forEach(player=>{delete player.potential;delete player.fifaPotential;});
-    world.dataVersion=33;
+    world.dataVersion=34;
     return world;
   }
   const PROMOTION_PAIRS=[

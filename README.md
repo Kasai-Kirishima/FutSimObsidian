@@ -198,3 +198,12 @@
 - The selected club remains available while changing the search query, and the no-club / create-amateur-club options remain available.
 - Club choices are alphabetically ordered for easier browsing when the search field is empty.
 - This is a user-interface-only change; save data version remains 33 and existing saves require no migration.
+
+
+## v1.6.40 — expanded player strengths and weaknesses
+
+- Player creation now supports up to 5 strengths and up to 5 weaknesses.
+- Trait selection keeps the point-balance rule: each strength costs 2 points and each weakness returns 1 point. Five strengths therefore require at least four weaknesses.
+- The trait normalizer now preserves up to five entries of each type and applies the same balance rule to imported players and existing saves.
+- The player Discord card copies up to five strengths and five weaknesses.
+- Save data version: 34. Existing careers are migrated without resetting match history or season progress.
