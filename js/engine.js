@@ -705,16 +705,20 @@ window.FO_ENGINE = (() => {
       const budget=Math.max(0,Number(club.budget??estimateClubBudget(club))||0),annualWage=estimateWeeklyWage(player.rating,player.age,club)*52/1_000_000;
       if(budget<Math.max(.05,annualWage*.18))return null;
       const sameCountry=club.country===parent.country,sameRegion=club.region===parent.region,nationalityFit=countryKey(player.nationality)===countryKey(club.country);
-      const score=need.score*1.7+playerFitForClubStyle(player,club)+(sameCountry?.20:sameRegion?.08:0)+(nationalityFit?.18:0)-Math.abs(gap-1)*.055+leagueFinanceFactor(club)*.25-(clubOfferLoad.get(club.id)||0)*.30+Math.random()*.30;
+      const preferredLeagueId=request.mode==='custom'?String(request.preferredLeagueId||''):'';
+      if(preferredLeagueId&&String(club.leagueId||'')!==preferredLeagueId)return null;
+      const score=request.mode==='random'?Math.random()*10:need.score*1.7+playerFitForClubStyle(player,club)+(sameCountry?.20:sameRegion?.08:0)+(nationalityFit?.18:0)-Math.abs(gap-1)*.055+leagueFinanceFactor(club)*.25-(clubOfferLoad.get(club.id)||0)*.30+Math.random()*.30;
       return {club,need,score};
     }).filter(Boolean).sort((a,b)=>b.score-a.score);
     const duration=clamp(Math.round(Number(request.loanSeasons)||0),0,2),share=clamp(Number.isFinite(Number(request.wageShare))?Number(request.wageShare):.60,0,1),returnYear=seasonStartYear(world.season)+duration;
     const rolePref=['Основа','Ротация','Резерв','Молодёжь'].includes(request.role)?request.role:null,created=[];
     for(const item of candidates){
       if(created.length>=3-activeOffers.length)break;
-      const {club,need,score}=item,weekly=Math.round(estimateWeeklyWage(player.rating,player.age,parent)*share/50)*50;
-      const role=rolePref==='Молодёжь'&&player.age>=21?'Ротация':rolePref||suggestedTransferRole(player,club,need);
-      const offer={id:uid('t'),playerId:player.id,playerName:player.name,fromClubId:parent.id,fromClub:parent.name,toClubId:club.id,toClub:club.name,fee:0,wage:weekly,wageShare:share,years:duration+1,loanSeasons:duration,returnSeasonYear:returnYear,returnWeek:34,buyOption:false,buyOptionFee:0,buyOptionWage:Number(player.wage)||weekly,buyOptionYears:3,role,type:'loan',isLoan:true,contractTerms:normalizeContractTermsData({}),reason:'Клуб подобрал вариант аренды по запросу футболиста',status:'offer',rating:player.rating,age:player.age,marketValue:player.value,contractYearsLeft:player.contractYears||0,windowPhase:window.phase,season:world.season,clubPower:club.power||0,playerInterest:Number(score.toFixed(2)),requestedByClubLoanRequest:true};
+      const {club,need,score}=item,randomMode=request.mode==='random';
+      const offerDuration=randomMode?rand(0,2):duration,offerShare=randomMode?pick([0,.25,.5,.6,.75,1]):share,offerFee=randomMode?Math.round(rand(0,Math.max(0.05,Number(player.value)||.5))*.05)*.05:Math.max(0,Number(request.loanFee)||0),offerBuyOption=randomMode?Math.random()<.18:!!request.buyOption,offerBuyFee=offerBuyOption?(randomMode?Math.max(.1,Number((Number(player.value)||1)*(rand(65,110)/100)).toFixed(2)):Math.max(0,Number(request.buyOptionFee)||0)):0;
+      const offerReturnYear=seasonStartYear(world.season)+offerDuration,weekly=Math.round(estimateWeeklyWage(player.rating,player.age,parent)*offerShare/50)*50;
+      const role= randomMode? (player.age<21?pick(['Молодёжь','Ротация','Резерв']):pick(['Основа','Ротация','Резерв'])) : (rolePref==='Молодёжь'&&player.age>=21?'Ротация':rolePref||suggestedTransferRole(player,club,need));
+      const offer={id:uid('t'),playerId:player.id,playerName:player.name,fromClubId:parent.id,fromClub:parent.name,toClubId:club.id,toClub:club.name,fee:offerFee,wage:weekly,wageShare:offerShare,years:offerDuration+1,loanSeasons:offerDuration,returnSeasonYear:offerReturnYear,returnWeek:34,buyOption:offerBuyOption,buyOptionFee:offerBuyFee,buyOptionWage:Number(player.wage)||weekly,buyOptionYears:3,role,type:'loan',isLoan:true,contractTerms:normalizeContractTermsData({}),reason:randomMode?'Случайное предложение аренды':'Клуб подобрал вариант аренды по запросу футболиста',status:'offer',rating:player.rating,age:player.age,marketValue:player.value,contractYearsLeft:player.contractYears||0,windowPhase:window.phase,season:world.season,clubPower:club.power||0,playerInterest:Number(score.toFixed(2)),requestedByClubLoanRequest:true};
       world.transfers.unshift(offer);created.push(offer);existingTargets.add(club.id);clubOfferLoad.set(club.id,(clubOfferLoad.get(club.id)||0)+1);
     }
     request.lastScannedSeason=world.season;request.lastScannedPhase=window.phase;request.lastScannedWeek=Number(world.calendarWeek)||0;
@@ -742,7 +746,8 @@ window.FO_ENGINE = (() => {
     if(player.blockTransfers)return {ok:false,reason:'Футболист запретил переходы'};
     if(!parent)return {ok:false,reason:'У футболиста нет клуба, который может оформить аренду'};
     if(player.loanRequest?.status==='pending')return {ok:false,reason:'Запрос на поиск аренды уже отправлен'};
-    const request={status:'pending',requestedSeason:world.season,requestedWeek:Number(world.calendarWeek)||0,loanSeasons:clamp(Math.round(Number(options.loanSeasons)||0),0,2),wageShare:.60,role:['Основа','Ротация','Резерв','Молодёжь'].includes(options.role)?options.role:null,offersCreated:0};
+    const mode=options.mode==='random'?'random':'custom';
+    const request={status:'pending',mode,preferredLeagueId:mode==='custom'?String(options.preferredLeagueId||''): '',requestedSeason:world.season,requestedWeek:Number(world.calendarWeek)||0,loanSeasons:clamp(Math.round(Number(options.loanSeasons)||0),0,2),wageShare:clamp(Number.isFinite(Number(options.wageShare))?Number(options.wageShare):.60,0,1),loanFee:Math.max(0,Number(options.loanFee)||0),buyOption:!!options.buyOption,buyOptionFee:Math.max(0,Number(options.buyOptionFee)||0),role:['Основа','Ротация','Резерв','Молодёжь'].includes(options.role)?options.role:null,offersCreated:0};
     player.loanRequest=request;
     const offers=world.transferWindow?.status==='open'?generateRequestedLoanOffers(world,player):[];
     addNews(world,'transfer',`${player.name} попросил ${parent.name} найти клуб для аренды`,world.transferWindow?.status==='open'?(offers.length?`Клуб начал поиск команды. Уже поступило предложений: ${offers.length}.`:'Запрос принят; подходящие варианты будут искаться до закрытия окна.'):'Запрос зарегистрирован и будет обработан при открытии следующего трансферного окна.',{playerId:player.id});
