@@ -189,3 +189,12 @@
 - Existing saved potential fields are deleted during migration and are never recreated. New players are created without such a field.
 - Expanded Discord-ready exports for player profiles, clubs, tables, transfers, coefficients, awards, match reports and world summaries. Player exports contain season senior/youth statistics, traits, form and career highlights; table exports now include headers and a compact code-block layout.
 - Save data version raised to 33. v1.6.36/v1.6.37 saves migrate without resetting career progress; current-season The Best is recalculated once for finalized saves while older award seasons remain intact.
+
+
+## v1.6.39 — searchable club selection during player creation
+
+- Added a club-name search field to the new-player creation form.
+- The club selector filters the complete club database as the user types; matching is case-insensitive and accent-insensitive.
+- The selected club remains available while changing the search query, and the no-club / create-amateur-club options remain available.
+- Club choices are alphabetically ordered for easier browsing when the search field is empty.
+- This is a user-interface-only change; save data version remains 33 and existing saves require no migration.

@@ -884,3 +884,11 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
 .playoff-stage-cards .tie-leg-link b{line-height:1.45}
 @media(max-width:800px){.match-performances-grid{grid-template-columns:1fr}.playoff-stage-cards{grid-template-columns:1fr}}
 @media(max-width:520px){.match-team-stats-head,.match-team-stats-row{grid-template-columns:minmax(0,1fr) minmax(78px,.8fr) minmax(0,1fr);gap:5px;padding:8px}.match-team-stats-row{font-size:9px}.match-team-stats-row span{font-size:8px}.match-player-main{align-items:flex-start;flex-direction:column;gap:1px}}
+
+
+/* Player creator: searchable club picker */
+.creator-club-field{min-width:0}
+.creator-club-search{width:100%;margin:0 0 7px;background:#0c151e;border-color:#334352}
+.creator-club-field select{width:100%}
+.creator-club-meta{display:block;margin-top:6px;color:#8493a2;font-size:9px;line-height:1.45}
+body[data-theme=light] .creator-club-search{background:#fff;border-color:#cbd6df;color:#1b2732}
