@@ -892,3 +892,24 @@ body[data-theme=gold] .main-menu,body[data-theme=ocean] .main-menu,body[data-the
 .creator-club-field select{width:100%}
 .creator-club-meta{display:block;margin-top:6px;color:#8493a2;font-size:9px;line-height:1.45}
 body[data-theme=light] .creator-club-search{background:#fff;border-color:#cbd6df;color:#1b2732}
+
+/* v1.6.41 — active loan management and request fields */
+.loan-active-panel{border-color:#47623c;background:linear-gradient(145deg,#17251b,#101820)}
+.loan-active-panel .contract-section-index{color:#c9ff83;border-color:#536c3a;background:#1b2a1e}
+.loan-active-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+.loan-active-meta>div{min-width:0;padding:10px;border:1px solid #334538;border-radius:8px;background:#101a17}
+.loan-active-meta small{display:block;color:#82968a;font-size:8px;font-weight:800;letter-spacing:.55px;margin-bottom:5px}
+.loan-active-meta b{display:block;color:#e5f1e2;font:700 14px 'Barlow Condensed';overflow-wrap:anywhere}
+.loan-active-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.loan-request-fields{margin-top:12px;padding:12px;border:1px solid #344454;border-radius:9px;background:#0b131c}
+.loan-request-fields .contract-fields-grid{margin-top:8px}
+.loan-mode-field{max-width:360px;margin-bottom:12px}
+.loan-offer-status{color:#a9e3ff;border-color:#42657c;background:#142533}
+@media(max-width:760px){.loan-active-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.loan-active-actions .btn{flex:1 1 100%}.loan-active-meta b{font-size:13px}}
+
+/* v1.6.42 — player-initiated loan placement and direct loan proposal */
+.loan-club-request-panel{border-color:#344b5e;background:linear-gradient(145deg,#14202a,#0e151e)}
+.loan-club-request-panel .contract-section-index{color:#a9d8f4;border-color:#3b5a70;background:#142431}
+.loan-club-request-panel .contract-fields-grid{margin:8px 0 12px}
+.loan-club-request-panel>.contract-window-note{margin-bottom:0}

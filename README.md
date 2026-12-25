@@ -1,4 +1,14 @@
-# FutSim Obsidian v1.6.38
+# FutSim Obsidian v1.6.42
+
+## v1.6.42 — Аренды, клубный аудит и стартовые соглашения
+
+- Добавлен отдельный запрос текущему клубу на поиск аренды. Если окно закрыто, заявка ожидает следующего окна; во время открытого окна клуб может подобрать до трёх вариантов.
+- Сохранён отдельный режим самостоятельного предложения аренды выбранному клубу. В нём задаются срок, доля зарплаты, плата, роль и опция выкупа.
+- Добавлена отмена запроса на поиск аренды; принятая сделка закрывает конкурирующие предложения и очищает запрос.
+- В стартовый сезон 2018/19 добавлены реальные действующие аренды, включая James Rodriguez, Mateo Kovacic, Achraf Hakimi, Paco Alcacer, Andre Gomes, Tammy Abraham, Harry Wilson, Mason Mount, Andre Silva, David Ospina, Raul Jimenez, Ionut Radu, Leander Dendoncker, Kurt Zouma, Victor Camarasa и Sergio Rico.
+- Проведена проверка всех клубов: устранены 14 повторных регистраций Chaves, Fortaleza, CSA, Avai, Goias, Cobresal, Union Magdalena, Oita Trinita, Matsumoto Yamaga, Wuhan Zall, Shenzhen FC, Seongnam FC, Al Wehda и Roeselare (дубль KSV Roeselare) в нескольких дивизионах.
+- Одинаковые названия в разных странах сохраняются как самостоятельные команды. Исправлено сопоставление исторических игроков по неоднозначным названиям; известный случай Rangers закреплён за шотландским клубом.
+- Миграция старых сохранений объединяет старые дубли клубов (включая Roeselare/KSV Roeselare) без сброса игроков, менеджеров и турнирных ссылок. Версия данных сохранения — 36.
 
 ## v1.6.28 — Трансферный рынок и финансовая экономика
 
@@ -207,3 +217,16 @@
 - The trait normalizer now preserves up to five entries of each type and applies the same balance rule to imported players and existing saves.
 - The player Discord card copies up to five strengths and five weaknesses.
 - Save data version: 34. Existing careers are migrated without resetting match history or season progress.
+
+
+## v1.6.41 — loan career system
+
+- Added a dedicated career move selector: permanent transfer or player-requested loan.
+- Loan requests support a return date (end of the current, next or following season), wage contribution by the loan club, a loan fee, squad role and an optional buy option with a fixed fee.
+- Loan offers have their own negotiation panel; users can revise duration, wage share, loan fee, squad role and buy-option terms before accepting.
+- Active loans now have a management panel with the parent club, loan club, contract salary, wage split, return timing, early-return request and buy-option activation.
+- Early-return requests are processed on the next career-week progression. Normal contract/transfer offers are blocked while the player is on loan.
+- The owning club pays its remaining share of the player's wage; the loan club pays the agreed share. The loan fee is transferred when the loan is accepted.
+- Loan history, transfer list and Discord transfer export now show loan duration and wage split.
+- Existing automatic loan offers remain supported; older saved loan records receive safe fallback return dates.
+- Save data version raised to 35; existing careers are migrated without resetting progress.

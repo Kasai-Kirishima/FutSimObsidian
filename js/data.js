@@ -112,6 +112,23 @@ window.FO_DATA = (() => {
     L('chile2','Primera B de Chile','Чили',['Coquimbo Unido','Santiago Wanderers','Cobreloa','Cobresal','Deportes Temuco','Deportes Copiapo','Rangers Talca','Magallanes','San Marcos de Arica','Barnechea','Puerto Montt','Nublense','Santiago Morning','Union San Felipe','Melipilla','Deportes Valdivia'],'South America','calendar'),
     L('colombia2','Categoria Primera B','Колумбия',['Deportivo Pereira','Cucuta Deportivo','Union Magdalena','Boyaca Chico','Llaneros','Real Cartagena','Atletico FC','Orsomarso','Bogota FC','Valledupar','Fortaleza CEIF','Barranquilla FC','Tigres FC','Real Santander','Cortulua','Leones FC'],'South America','calendar')
   ];
+  // The 2018/19 database must not register one real club in two divisions.
+  // Some clubs listed below were promoted after the 2018 season; keep their 2018/19 tier.
+  const duplicateLeagueEntries = {
+    portugal2:['Chaves'],
+    belgium2:['Roeselare'], // Same club as KSV Roeselare; keep official name.
+    brazil:['Fortaleza','CSA','Avai','Goias'],
+    chile:['Cobresal'],
+    colombia:['Union Magdalena'],
+    japan:['Oita Trinita','Matsumoto Yamaga'],
+    china:['Wuhan Zall','Shenzhen FC'],
+    korea:['Seongnam FC'],
+    saudi2:['Al Wehda']
+  };
+  leagues.forEach(league=>{
+    const duplicates=new Set(duplicateLeagueEntries[league.id]||[]);
+    if(duplicates.size)league.teams=league.teams.filter(name=>!duplicates.has(name));
+  });
   const clubInfo = {
     'Manchester City':['Pep Guardiola','4-3-3','Позиционный контроль',94,'Etihad Stadium',55000],
     'Liverpool':['Jurgen Klopp','4-3-3','Гегенпрессинг',93,'Anfield',53394],
