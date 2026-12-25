@@ -708,7 +708,7 @@ window.FO_ENGINE = (() => {
       const score=need.score*1.7+playerFitForClubStyle(player,club)+(sameCountry?.20:sameRegion?.08:0)+(nationalityFit?.18:0)-Math.abs(gap-1)*.055+leagueFinanceFactor(club)*.25-(clubOfferLoad.get(club.id)||0)*.30+Math.random()*.30;
       return {club,need,score};
     }).filter(Boolean).sort((a,b)=>b.score-a.score);
-    const duration=clamp(Math.round(Number(request.loanSeasons)||0),0,2),share=clamp(Number(request.wageShare)||.60,.25,1),returnYear=seasonStartYear(world.season)+duration;
+    const duration=clamp(Math.round(Number(request.loanSeasons)||0),0,2),share=clamp(Number.isFinite(Number(request.wageShare))?Number(request.wageShare):.60,0,1),returnYear=seasonStartYear(world.season)+duration;
     const rolePref=['Основа','Ротация','Резерв','Молодёжь'].includes(request.role)?request.role:null,created=[];
     for(const item of candidates){
       if(created.length>=3-activeOffers.length)break;
@@ -742,7 +742,7 @@ window.FO_ENGINE = (() => {
     if(player.blockTransfers)return {ok:false,reason:'Футболист запретил переходы'};
     if(!parent)return {ok:false,reason:'У футболиста нет клуба, который может оформить аренду'};
     if(player.loanRequest?.status==='pending')return {ok:false,reason:'Запрос на поиск аренды уже отправлен'};
-    const request={status:'pending',requestedSeason:world.season,requestedWeek:Number(world.calendarWeek)||0,loanSeasons:clamp(Math.round(Number(options.loanSeasons)||0),0,2),wageShare:clamp(Number(options.wageShare)||.60,.25,1),role:['Основа','Ротация','Резерв','Молодёжь'].includes(options.role)?options.role:null,offersCreated:0};
+    const request={status:'pending',requestedSeason:world.season,requestedWeek:Number(world.calendarWeek)||0,loanSeasons:clamp(Math.round(Number(options.loanSeasons)||0),0,2),wageShare:.60,role:['Основа','Ротация','Резерв','Молодёжь'].includes(options.role)?options.role:null,offersCreated:0};
     player.loanRequest=request;
     const offers=world.transferWindow?.status==='open'?generateRequestedLoanOffers(world,player):[];
     addNews(world,'transfer',`${player.name} попросил ${parent.name} найти клуб для аренды`,world.transferWindow?.status==='open'?(offers.length?`Клуб начал поиск команды. Уже поступило предложений: ${offers.length}.`:'Запрос принят; подходящие варианты будут искаться до закрытия окна.'):'Запрос зарегистрирован и будет обработан при открытии следующего трансферного окна.',{playerId:player.id});
@@ -1547,7 +1547,7 @@ window.FO_ENGINE = (() => {
     p.loanRequest=null;
     if(t.type==='loan'){
       if(!seller||!seller.id){t.closeReason='Для аренды необходим клуб-владелец';t.status='closed';return false;}
-      const fee=Math.max(0,Number(t.fee)||0),share=clamp(Number(t.wageShare)||.60,.25,1);
+      const fee=Math.max(0,Number(t.fee)||0),share=clamp(Number.isFinite(Number(t.wageShare))?Number(t.wageShare):.60,0,1);
       const budget=Number(club.budget??estimateClubBudget(club));if(budget<fee){t.closeReason='Недостаточно средств для оформления аренды';return false;}
       club.budget=Math.max(0,budget-fee);
       if(fee>0)seller.budget=(seller.budget??estimateClubBudget(seller))+fee;
@@ -1682,7 +1682,7 @@ window.FO_ENGINE = (() => {
     const powerGap=Math.abs((Number(buyer.power)||60)-(Number(player.rating)||60));
     if(powerGap>28)return {ok:false,reason:'Уровень выбранного клуба слишком сильно отличается от уровня футболиста'};
     const loanSeasons=clamp(Math.round(Number(options.loanSeasons)||0),0,2);
-    const wageShare=clamp(Number(options.wageShare)||.60,.25,1);
+    const wageShare=clamp(Number.isFinite(Number(options.wageShare))?Number(options.wageShare):.60,0,1);
     const loanFeeEuro=clamp(Number(options.loanFeeEuro)||0,0,1_000_000_000);
     const loanFee=loanFeeEuro/1_000_000;
     const buyOption=!!options.buyOption;
@@ -1705,7 +1705,7 @@ window.FO_ENGINE = (() => {
     if(!offer)return {status:'rejected',message:'Предложение аренды больше не действует'};
     const player=(world.players||[]).find(p=>p.id===offer.playerId),club=getClubIndex(world).get(offer.toClubId);
     if(!player||!club||player.loan)return {status:'rejected',message:'Футболист или клуб больше недоступен'};
-    const loanSeasons=clamp(Math.round(Number(proposal.loanSeasons)||0),0,2),wageShare=clamp(Number(proposal.wageShare)||.60,.25,1);
+    const loanSeasons=clamp(Math.round(Number(proposal.loanSeasons)||0),0,2),wageShare=clamp(Number.isFinite(Number(proposal.wageShare))?Number(proposal.wageShare):.60,0,1);
     const feeEuro=clamp(Number(proposal.loanFeeEuro)||0,0,1_000_000_000),fee=feeEuro/1_000_000;
     const buyOption=!!proposal.buyOption,buyOptionFeeEuro=buyOption?clamp(Number(proposal.buyOptionFeeEuro)||0,0,1_000_000_000):0,buyOptionFee=buyOptionFeeEuro/1_000_000;
     const budget=Math.max(0,Number(club.budget??estimateClubBudget(club))||0);
@@ -1969,7 +1969,7 @@ window.FO_ENGINE = (() => {
     world.players.forEach(p=>{
       if(p.isRetired)return;
       if(p.clubId){const list=payroll.get(p.clubId);if(list!==undefined){payroll.set(p.clubId,list+(Number(p.wage)||0)*52/1_000_000);const bonus=contractBonusCost(p,p.contractTerms,p.stats||{});performanceBonusCosts.set(p.clubId,(performanceBonusCosts.get(p.clubId)||0)+bonus/1_000_000);}}
-      if(p.loan?.parentClubId){const parentPayroll=payroll.get(p.loan.parentClubId),parentShare=1-clamp(Number(p.loan.wageShare)||.60,.25,1),parentWage=Number(p.loan.parentWage)||0;if(parentPayroll!==undefined&&parentShare>0)payroll.set(p.loan.parentClubId,parentPayroll+parentWage*parentShare*52/1_000_000);}
+      if(p.loan?.parentClubId){const parentPayroll=payroll.get(p.loan.parentClubId),parentShare=1-clamp(Number.isFinite(Number(p.loan.wageShare))?Number(p.loan.wageShare):.60,0,1),parentWage=Number(p.loan.parentWage)||0;if(parentPayroll!==undefined&&parentShare>0)payroll.set(p.loan.parentClubId,parentPayroll+parentWage*parentShare*52/1_000_000);}
     });
     const placements=new Map();D.leagues.forEach(l=>standings(world,l.id).forEach((c,i)=>placements.set(c.id,{place:i+1,total:Math.max(1,world.clubs.filter(x=>x.leagueId===l.id).length)})));
     const reports=[];

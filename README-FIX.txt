@@ -1,4 +1,4 @@
-FutSim Obsidian v1.6.42 — Loan requests, starting loans and club identity audit
+FutSim Obsidian v1.6.43 — Loan requests, starting loans and club identity audit
 
 - The Best includes goalkeepers and outfield players in the same overall ranking. League strength, current continental coefficient, club results, table position, points rate, player output and trophies affect the score. Goalkeepers keep their own specialist award.
 - Player OVR progression has no potential value and no hidden individual ceiling. It depends on age, actual playing time, match rating, form, morale and club/league level; poor seasons and age can lower OVR.
@@ -12,3 +12,5 @@ FutSim Obsidian v1.6.42 — Loan requests, starting loans and club identity audi
 - Kept a separate direct loan proposal flow to a selected club, with negotiable duration, wage share, fee, role and buy option.
 - Seeded 16 active 2018/19 loans and added club identity resolution for homonymous club names.
 - Removed 14 duplicate same-country registrations, including the Roeselare/KSV Roeselare alias across historical divisions and added save migration to merge old duplicate club IDs safely.
+
+1.6.43: Removed wage-share selection from automatic loan scouting (fixed 60% split); added 0% to manual loan requests and negotiations, with zero-safe wage calculations.
