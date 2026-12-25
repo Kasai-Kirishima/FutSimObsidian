@@ -13,3 +13,13 @@ The historical player pool uses squad/roster references for the 2018/19 period. 
 - LA Galaxy — official MLS 2018 roster: https://www.mlssoccer.com/news/la-galaxy-2018-roster-352074
 
 The player list is normalized and de-duplicated by player name when a new world is created. Existing saves are migrated by adding only missing curated players; an already existing player is not moved or duplicated.
+
+
+## FIFA 19 historical player profiles (v1.6.48)
+
+- Public CSV mirror: https://gist.github.com/GabrielSGoncalves/259bd0e067f4a18c88a609fef17b9b6d (source attributed to Kaggle FIFA 19 dataset).
+- Intended snapshot: FIFA 19 / season 2018/19.
+- Fields imported: FIFA ID, displayed player name, age, nationality, club, overall rating, preferred position, height, weight, preferred foot, shirt number, and market value where present.
+- The `Potential` field, individual skill ratings, photo URLs and other unused columns are deliberately ignored.
+- The CSV is not embedded in the ZIP; first-use download requires internet. Imported profiles are stored in the game save and remain available offline. A manual CSV download/import is also available.
+- The source's full roster is described as 18,207 player records. The game imports only enough unique FIFA IDs to reach 10,000 counted real profiles in the current world.

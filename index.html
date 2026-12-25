@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.44</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.48</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
           <div class="brand-mark">FO</div>
           <div><div class="brand-name">FUTSIM <span>OBSIDIAN</span></div><div class="brand-sub">WORLD FOOTBALL SIMULATOR</div></div>
         </div>
-        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.44</div>
+        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.48</div>
       </div>
       <section id="menuHome" class="menu-view active">
         <div class="menu-hero">
@@ -90,7 +90,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.44</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.48</b></div>
       </div>
     </aside>
 
@@ -228,7 +228,7 @@
 
         <section id="page-tables" class="page">
           <div class="page-intro"><div><div class="eyebrow">COMPETITION CENTER</div><h1>ТУРНИРНЫЕ <span>ТАБЛИЦЫ</span></h1><p>Положение команд, бомбардиры, ассистенты, средние оценки и статистика вратарей.</p></div><div class="intro-icon">≋</div></div>
-          <div class="panel table-controls"><select id="tableCategorySelect" class="form-control" aria-label="Тип турнира"><option value="all">Тип турнира · все</option><option value="leagues">Лиги</option><option value="cups">Кубки</option><option value="national">Сборные</option><option value="international-clubs">Международные клубные</option></select><select id="tableSeasonSelect" class="form-control hidden" aria-label="Сезон"><option value="2018/19">Сезон 2018/19</option></select><select id="tableCompetitionSelect" class="form-control" aria-label="Турнир"><option value="all">Все турниры</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option><option value="matches">Матчи выбранного турнира</option></select><button id="copyTableBtn" class="btn btn-ghost">Копировать таблицу</button></div>
+          <div class="panel table-controls"><select id="tableCategorySelect" class="form-control" aria-label="Тип турнира"><option value="all">Тип турнира · все</option><option value="leagues">Лиги</option><option value="cups">Кубки</option><option value="national">Взрослые сборные</option><option value="national-youth">Молодёжные сборные</option><option value="international-clubs">Международные клубные</option></select><select id="tableSeasonSelect" class="form-control hidden" aria-label="Сезон"><option value="2018/19">Сезон 2018/19</option></select><select id="tableCompetitionSelect" class="form-control" aria-label="Турнир"><option value="all">Все турниры</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option><option value="matches">Матчи выбранного турнира</option></select><button id="copyTableBtn" class="btn btn-ghost">Копировать таблицу</button></div>
           <div id="tableSeasonRail" class="panel table-season-rail"></div>
           <div id="competitionDetails" class="panel competition-details hidden"></div>
           <div class="panel standings-panel"><div class="panel-head"><div><div class="eyebrow">SEASON ARCHIVE</div><h3 id="tableTitle">Турнирная таблица</h3></div><span class="muted-label" id="tableSubtitle">2018/19</span></div><div class="table-scroll"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></div>
@@ -238,11 +238,11 @@
 
         <section id="page-draws" class="page">
           <div class="page-intro"><div><div class="eyebrow">DRAW CEREMONY CENTER</div><h1>ЖЕРЕБЬЁВКИ <span>ТУРНИРОВ</span></h1><p>Отдельный архив жеребьёвок: квалификации, групповые этапы и плей-офф. Все пары формируются симуляцией и сохраняются в истории.</p></div><div class="intro-icon">⚽</div></div>
-          <div class="panel draw-toolbar"><select id="drawSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="drawTypeFilter" class="form-control"><option value="all">Все жеребьёвки</option><option value="club">Клубный плей-офф</option><option value="club-international">Международные клубные плей-офф</option><option value="club-groups">Группы клубных турниров</option><option value="club-qualification">Квалификации клубов</option><option value="national-qualification">Квалификации сборных</option><option value="national-groups">Группы сборных</option><option value="national-final">Плей-офф сборных</option></select><input id="drawSearch" class="form-control" placeholder="Найти турнир или команду..."><button id="copyDrawListBtn" class="btn btn-ghost">Копировать архив</button></div>
+          <div class="panel draw-toolbar"><select id="drawSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="drawTypeFilter" class="form-control"><option value="all">Все жеребьёвки</option><option value="club">Клубный плей-офф</option><option value="club-international">Международные клубные плей-офф</option><option value="club-groups">Группы клубных турниров</option><option value="club-qualification">Квалификации клубов</option><option value="national-qualification">Квалификации сборных</option><option value="national-groups">Группы сборных</option><option value="national-final">Плей-офф сборных</option><option value="national-youth-qualification">Квалификации молодёжных сборных</option><option value="national-youth-groups">Группы молодёжных сборных</option><option value="national-youth-final">Плей-офф молодёжных сборных</option></select><input id="drawSearch" class="form-control" placeholder="Найти турнир или команду..."><button id="copyDrawListBtn" class="btn btn-ghost">Копировать архив</button></div>
           <div class="draw-layout"><div id="drawEventList" class="draw-event-list"></div><div id="drawDetail" class="panel draw-detail-panel"></div></div>
         </section>
         <section id="page-national-teams" class="page">
-          <div class="page-intro"><div><div class="eyebrow">NATIONAL TEAM DATABASE</div><h1>СБОРНЫЕ <span>МИРА</span></h1><p>Составы национальных команд, глубина по позициям и сила сборной на основе футболистов текущего мира.</p></div><div class="intro-icon">⚑</div></div>
+          <div class="page-intro"><div><div class="eyebrow">NATIONAL TEAM DATABASE</div><h1>СБОРНЫЕ <span>МИРА</span></h1><p>Все 211 ассоциаций FIFA · полноценные составы по позициям · взрослые и молодёжные сборные.</p></div><div class="intro-icon">⚑</div></div>
           <div class="panel national-toolbar"><input id="nationalTeamSearch" class="form-control" placeholder="Найти сборную..."><select id="nationalRegionFilter" class="form-control"><option value="all">Все регионы</option><option>Европа</option><option>Африка</option><option>Южная Америка</option><option>Северная Америка</option><option>Азия</option><option>Океания</option></select><button id="copyNationalTeamsBtn" class="btn btn-ghost">Копировать сборные</button></div>
           <div class="national-team-layout"><div id="nationalTeamList" class="national-team-list"></div><div id="nationalTeamDetail" class="panel national-team-detail"></div></div>
         </section>
@@ -259,7 +259,7 @@
             <button class="award-tab active" data-award-tab="beast"><span>♛</span><b>THE BEAST</b><small>Мировые награды</small></button>
             <button class="award-tab" data-award-tab="leagues"><span>♜</span><b>ЛИГИ</b><small>Чемпионаты</small></button>
             <button class="award-tab" data-award-tab="cups"><span>🏆</span><b>КУБКИ</b><small>Клубные кубки</small></button>
-            <button class="award-tab" data-award-tab="national"><span>⚑</span><b>СБОРНЫЕ</b><small>Международные турниры</small></button>
+            <button class="award-tab" data-award-tab="national"><span>⚑</span><b>СБОРНЫЕ</b><small>Взрослые турниры</small></button><button class="award-tab" data-award-tab="national-youth"><span>🎓</span><b>МОЛОДЁЖЬ</b><small>U-17 · U-19 · U-20 · U-21 · U-23</small></button>
             <button class="award-tab" data-award-tab="international-clubs"><span>◈</span><b>МЕЖДУНАРОДНЫЕ КЛУБНЫЕ</b><small>Континентальные турниры</small></button>
           </div>
           <section id="awardBeastPanel" class="beast-panel">
@@ -277,7 +277,7 @@
 
         <section id="page-news" class="page">
           <div class="page-intro"><div><div class="eyebrow">FOOTBALL MEDIA NETWORK</div><h1>НОВОСТИ <span>И СОЦСЕТИ</span></h1><p>Ролевые публикации о клубах, сборных, игроках и событиях внутри симуляционного мира.</p></div><div class="intro-icon">▤</div></div>
-          <div class="news-layout"><div class="panel news-stream"><div class="panel-head"><div><div class="eyebrow">OBSIDIAN NETWORK</div><h3>Лента футбольного мира</h3></div><select id="newsFilter" class="form-control small-select"><option value="all">Все категории</option><option value="club">Клубы</option><option value="player">Игроки</option><option value="national">Сборные</option><option value="transfer">Трансферы</option><option value="social">Соцсети</option></select></div><div id="newsFeed"></div></div><div class="news-sidebar"><div class="panel trending-panel"><div class="panel-head"><div><div class="eyebrow">TRENDING</div><h3>Обсуждают</h3></div></div><div id="trendingTopics"></div></div><div class="panel watched-feed"><div class="panel-head"><div><div class="eyebrow">FOLLOWED PLAYERS</div><h3>Под наблюдением</h3></div><button class="text-button" data-go="watchlist">Все ↗</button></div><div id="followedMini"></div></div></div></div>
+          <div class="news-layout"><div class="panel news-stream"><div class="panel-head"><div><div class="eyebrow">OBSIDIAN NETWORK</div><h3>Лента футбольного мира</h3></div><select id="newsFilter" class="form-control small-select"><option value="all">Все категории</option><option value="club">Клубы</option><option value="player">Игроки</option><option value="national">Взрослые сборные</option><option value="youth">Молодёжные сборные</option><option value="transfer">Трансферы и аренды</option><option value="social">Соцсети</option><option value="academy">Академии</option><option value="injury">Повреждения</option><option value="competition">Соревнования</option></select></div><div class="news-filter-tools"><input id="newsSearch" class="form-control" type="search" placeholder="Поиск по новостям, клубам, игрокам и тегам"><select id="newsPeriod" class="form-control"><option value="all">За всё время</option><option value="7d">7 дней</option><option value="30d">30 дней</option><option value="90d">90 дней</option></select><select id="newsSort" class="form-control"><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option><option value="popular">Популярные</option><option value="comments">По обсуждениям</option></select><select id="newsType" class="form-control"><option value="all">Все события</option><option value="transfer">Трансферы</option><option value="contract">Контракты</option><option value="loan">Аренды</option><option value="injury">Травмы</option><option value="result">Результаты</option><option value="national-tournament">Турниры сборных</option><option value="youth-tournament">Молодёжные турниры</option><option value="academy">Академии</option></select><select id="newsRegion" class="form-control"><option value="all">Весь мир</option><option value="Европа">Европа</option><option value="Африка">Африка</option><option value="Азия">Азия</option><option value="Северная Америка">Северная Америка</option><option value="Южная Америка">Южная Америка</option><option value="Океания">Океания</option></select></div><div id="newsFeed"></div></div><div class="news-sidebar"><div class="panel trending-panel"><div class="panel-head"><div><div class="eyebrow">TRENDING</div><h3>Обсуждают</h3></div></div><div id="trendingTopics"></div></div><div class="panel watched-feed"><div class="panel-head"><div><div class="eyebrow">FOLLOWED PLAYERS</div><h3>Под наблюдением</h3></div><button class="text-button" data-go="watchlist">Все ↗</button></div><div id="followedMini"></div></div></div></div>
         </section>
 
         <section id="page-watchlist" class="page">
@@ -297,9 +297,11 @@
             <div class="panel settings-card">
               <div class="eyebrow">OFFLINE PLAYER DATABASE</div>
               <h3>Встроенная база футболистов</h3>
-              <p>Игровые данные подключаются из файлов этого проекта. Во время игры нет запросов к GitHub, CDN или сторонним API. Дополнительные составы можно импортировать только из файлов на компьютере.</p>
+              <p>Сезонная база FIFA 19 (2018/19) содержит исторические имена, клубы, гражданства, возраст, позиции и общий рейтинг игроков. Импортируй базу в новом мире до первого сыгранного матча: данные относятся к старту сезона 2018/19. Первая загрузка требует интернет; после импорта профили сохраняются в этом мире и доступны офлайн. Потенциал и скрытые оценки не импортируются.</p>
               <div class="settings-actions">
+                <button class="btn btn-primary" id="loadFifa19PlayersBtn">ЗАГРУЗИТЬ 10 000 РЕАЛЬНЫХ ИГРОКОВ</button>
                 <label class="btn btn-ghost file-button">Импорт CSV / CSV.GZ<input type="file" id="csvImportInput" accept=".csv,.txt,.gz" multiple hidden></label>
+                <a class="text-button" href="https://gist.githubusercontent.com/GabrielSGoncalves/259bd0e067f4a18c88a609fef17b9b6d/raw/6036328f8185e5bd3cb1670fe9f21b35ca2ba065/fifa19_kaggle.csv" target="_blank" rel="noopener">Открыть FIFA 19 CSV ↗</a>
                 <a class="text-button" href="data/transfermarkt_import_template.csv" download>Локальный шаблон CSV ↧</a>
               </div>
               <div id="settingsWorldSummary" class="settings-world-summary"></div><div id="importStatus" class="import-status">Офлайн-режим активен. Встроенные клубы, лиги, игроки и игровая логика находятся в архиве проекта.</div>
