@@ -1,4 +1,17 @@
-# FutSim Obsidian v1.6.48
+## v1.6.50 — Discord export and typography polish
+
+- Discord copy blocks are formatted with readable titles, inline ratings and compact statistics.
+- Replaced shouty all-caps section headings in common copy actions.
+- Small interface labels use calmer sentence-style casing and more readable sizing.
+- Player statistic labels and values now share a balanced horizontal row.
+
+# FutSim Obsidian v1.6.50
+
+## v1.6.49 — Исправление окна контрактов
+
+- Исправлена ошибка открытия раздела «Контракты»: список стран для подбора аренды теперь формируется в правильной области видимости.
+- Упрощены пояснения и подписи в окне контрактов и аренды.
+- Переговоры, аренда, предложения клубов и редактирование условий сохранены.
 
 ## v1.6.48 — Импорт 10 000 реальных профилей FIFA 19
 

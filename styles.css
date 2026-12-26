@@ -917,3 +917,42 @@ body[data-theme=light] .creator-club-search{background:#fff;border-color:#cbd6df
 .loan-club-request-panel .contract-section-index{color:#a9d8f4;border-color:#3b5a70;background:#142431}
 .loan-club-request-panel .contract-fields-grid{margin:8px 0 12px}
 .loan-club-request-panel>.contract-window-note{margin-bottom:0}
+
+
+/* v1.6.50 — calmer labels and compact stat presentation */
+.eyebrow,.muted-label,.nav-label,.stat-label,.filter-field label,.form-field label,
+.form-section-title,.data-table th,.player-stat small,.match-report-score small,
+.match-team-stats-head span,.club-detail-meta small,.contract-expiry-line,
+.contract-subsection-title,.contract-section-index,.news-meta,.beast-rank-stats small {
+  text-transform:lowercase;
+  letter-spacing:.2px;
+  font-weight:600;
+}
+.eyebrow::first-letter,.muted-label::first-letter,.nav-label::first-letter,
+.stat-label::first-letter,.filter-field label::first-letter,.form-field label::first-letter,
+.form-section-title::first-letter,.data-table th::first-letter,.player-stat small::first-letter,
+.match-report-score small::first-letter,.match-team-stats-head span::first-letter,
+.club-detail-meta small::first-letter,.contract-expiry-line::first-letter,
+.contract-subsection-title::first-letter,.news-meta::first-letter {
+  text-transform:uppercase;
+}
+.player-stat{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.player-stat b{font-size:19px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.player-stat small{font-size:10px;line-height:1.3;text-align:left;color:#a0adba;max-width:58%;}
+.form-section-title{font-size:11px;line-height:1.35;padding-bottom:7px;margin:18px 0 10px;color:#b8c99b}
+.stat-label{font-size:10px;line-height:1.35}
+.filter-field label,.form-field label{font-size:11px;line-height:1.35}
+.data-table th{font-size:11px;line-height:1.3}
+.contract-expiry-line{font-size:10px;line-height:1.4}
+.contract-section-index{font-size:11px}
+@media(max-width:560px){.player-stat{gap:6px;padding:8px}.player-stat b{font-size:17px}.player-stat small{font-size:9px;max-width:62%}}
+
+/* Compact summary cards: label and value stay on the same line. */
+.stat-card{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:5px;min-height:0;padding:14px 16px}
+.stat-label{grid-column:1;grid-row:1;font-size:11px;line-height:1.3}
+.stat-value{grid-column:2;grid-row:1;margin:0;font-size:23px;line-height:1.1;text-align:right;white-space:nowrap}
+.stat-note{grid-column:1/-1;grid-row:2;font-size:10px;line-height:1.35}
+.stat-icon{right:12px;top:10px;opacity:.45}
+
+/* Tone down decorative all-caps headings as well. */
+.award-card .award-type,.beast-feature-info h1,.playoff-stage-heading h3{ text-transform:none; letter-spacing:.2px; }
