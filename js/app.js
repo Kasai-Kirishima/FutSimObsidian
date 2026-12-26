@@ -1262,9 +1262,11 @@
       const clubMatches=[...results,...(comp.matchLog||[])].filter(m=>String(m.homeId||'')===String(id)||String(m.awayId||'')===String(id)||m.home===c.name||m.away===c.name);
       const playedCount=new Set(clubMatches.map((m,i)=>m.id||`${m.date||m.week||''}|${m.home||''}|${m.away||''}|${m.homeGoals??''}|${m.awayGoals??''}|${m.stage||''}|${m.leg||''}`)).size;
       const statusMap={upcoming:'Предстоит',waiting:'Ожидает старта','waiting-qualification':'Ждёт квалификацию',active:'Идёт',running:'Идёт',completed:'Завершён'};
-      const status=statusMap[comp.status]||((comp.matchLog||[]).length?'Идёт':'Предстоит');
+      const transition=(world.internationalQualificationLedger?.transitions||[]).find(x=>String(x.clubId)===String(id)&&x.from===comp.name);
+      const eliminated=(comp.eliminatedTeamIds||[]).map(String).includes(String(id));
+      const status=transition&&eliminated?'Перешёл в следующий турнир':statusMap[comp.status]||((comp.matchLog||[]).length?'Идёт':'Предстоит');
       const kind=comp.qualificationOnly?'qualification':comp.kind==='continental'?'international':'cup';
-      const stage=comp.qualificationOnly?'Квалификация':comp.status==='waiting-qualification'?'Ожидание основного этапа':comp.drawStage|| (Number(comp.roundNumber)>0?`Раунд ${Number(comp.roundNumber)}`:'Основной этап');
+      const stage=transition&&eliminated?`Вылет из квалификации · ${transition.to}`:comp.qualificationOnly?'Квалификация':comp.status==='waiting-qualification'?'Ожидание основного этапа':comp.drawStage|| (Number(comp.roundNumber)>0?`Раунд ${Number(comp.roundNumber)}`:'Основной этап');
       competitionRows.push({id:comp.id,name:comp.name,kind,status,stage,matches:playedCount,week:comp.nextWeek,region:comp.region});
     });
     const kindNames={league:'Лига',cup:'Кубок',qualification:'Квалификация',international:'Международный турнир'};

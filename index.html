@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090b10" />
-  <title>FutSim Obsidian — Season 2018/19 · v1.6.51</title>
+  <title>FutSim Obsidian — Season 2018/19 · v1.6.55</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -15,7 +15,7 @@
           <div class="brand-mark">FO</div>
           <div><div class="brand-name">FUTSIM <span>OBSIDIAN</span></div><div class="brand-sub">WORLD FOOTBALL SIMULATOR</div></div>
         </div>
-        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.51</div>
+        <div class="menu-season">HISTORICAL DATABASE <b>2018/19</b> · BUILD 1.6.55</div>
       </div>
       <section id="menuHome" class="menu-view active">
         <div class="menu-hero">
@@ -75,6 +75,7 @@
         
         <button class="nav-item" data-page="players"><span class="nav-symbol">♟</span> Футболисты <em id="navPlayersCount">0</em></button>
         <button class="nav-item" data-page="clubs"><span class="nav-symbol">▦</span> Клубы</button>
+        <button class="nav-item" data-page="leagues"><span class="nav-symbol">▤</span> Лиги</button>
         <div class="nav-label">СЕЗОН</div>
         <button class="nav-item" data-page="transfers"><span class="nav-symbol">⇄</span> Трансферы</button>
         <button class="nav-item" data-page="tables"><span class="nav-symbol">≋</span> Турнирные таблицы</button>
@@ -90,7 +91,7 @@
       <div class="sidebar-bottom">
         <div class="save-indicator"><span class="save-pulse"></span><span id="saveState">Локальное сохранение включено</span></div>
         <button class="nav-item" data-page="settings"><span class="nav-symbol">⚙</span> Настройки и данные</button>
-        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.51</b></div>
+        <div class="sidebar-version">OBSIDIAN BUILD <b>1.6.55</b></div>
       </div>
     </aside>
 
@@ -100,7 +101,7 @@
         <div class="topbar-actions">
           <div class="global-search" id="globalSearchWrap">
             <span class="global-search-icon">⌕</span>
-            <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Поиск: клуб, лига, игрок…" aria-label="Глобальный поиск">
+            <input id="globalSearchInput" type="search" autocomplete="off" placeholder="Поиск клуба, лиги или игрока · Ctrl+K" aria-label="Глобальный поиск">
             <kbd>Ctrl K</kbd>
             <div class="global-search-results hidden" id="globalSearchResults" role="listbox" aria-label="Результаты поиска"></div>
           </div>
@@ -219,6 +220,12 @@
           <div id="clubGrid" class="club-grid"></div><div id="clubGridMore" class="club-grid-more"></div>
         </section>
 
+        <section id="page-leagues" class="page">
+          <div class="page-intro"><div><div class="eyebrow">GLOBAL LEAGUE DIRECTORY</div><h1>ФУТБОЛЬНЫЕ <span>ЛИГИ</span></h1><p>Поиск чемпионатов, клубов и переход к турнирным таблицам.</p></div><div class="intro-icon">▤</div></div>
+          <div class="panel filter-panel league-filter-panel"><div class="search-wrap"><span>⌕</span><input id="leagueSearch" class="form-control" placeholder="Название лиги, страна или клуб..."></div><select id="leagueRegionFilter" class="form-control"><option value="all">Все регионы</option><option value="Europe">Европа</option><option value="Asia">Азия</option><option value="Africa">Африка</option><option value="North America">Северная Америка</option><option value="South America">Южная Америка</option><option value="Oceania">Океания</option></select><select id="leagueCountryFilter" class="form-control"><option value="all">Все страны</option></select><select id="leagueSort" class="form-control"><option value="name">По названию</option><option value="clubs">По числу клубов</option><option value="strength">По силе</option></select><span id="leagueResultCount" class="muted-label"></span></div>
+          <div id="leagueGrid" class="league-grid"></div>
+        </section>
+
         <section id="page-transfers" class="page">
           <div class="page-intro"><div><div class="eyebrow">TRANSFER MARKET</div><h1>ТРАНСФЕРЫ <span>И КОНТРАКТЫ</span></h1><p>Все сделки и предложения. Фильтруй рынок по стоимости, роли в команде и арендам.</p></div><div class="intro-icon">⇄</div></div>
           <div class="stat-grid compact-stats" id="transferStats"></div>
@@ -228,7 +235,7 @@
 
         <section id="page-tables" class="page">
           <div class="page-intro"><div><div class="eyebrow">COMPETITION CENTER</div><h1>ТУРНИРНЫЕ <span>ТАБЛИЦЫ</span></h1><p>Положение команд, бомбардиры, ассистенты, средние оценки и статистика вратарей.</p></div><div class="intro-icon">≋</div></div>
-          <div class="panel table-controls"><select id="tableCategorySelect" class="form-control" aria-label="Тип турнира"><option value="all">Тип турнира · все</option><option value="leagues">Лиги</option><option value="cups">Кубки</option><option value="national">Взрослые сборные</option><option value="national-youth">Молодёжные сборные</option><option value="international-clubs">Международные клубные</option></select><select id="tableSeasonSelect" class="form-control hidden" aria-label="Сезон"><option value="2018/19">Сезон 2018/19</option></select><select id="tableCompetitionSelect" class="form-control" aria-label="Турнир"><option value="all">Все турниры</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option><option value="matches">Матчи выбранного турнира</option></select><button id="copyTableBtn" class="btn btn-ghost">Копировать таблицу</button></div>
+          <div class="panel table-controls"><select id="tableCategorySelect" class="form-control" aria-label="Тип турнира"><option value="all">Тип турнира · все</option><option value="leagues">Лиги</option><option value="cups">Кубки</option><option value="national">Взрослые сборные</option><option value="national-youth">Молодёжные сборные</option><option value="international-clubs">Международные клубные</option></select><select id="tableSeasonSelect" class="form-control hidden" aria-label="Сезон"><option value="2018/19">Сезон 2018/19</option></select><select id="tableCompetitionSelect" class="form-control" aria-label="Турнир"><option value="all">Все турниры</option></select><select id="tableLeagueSelect" class="form-control"></select><select id="tableViewSelect" class="form-control"><option value="tournaments">Список турниров и прогресс</option><option value="standings">Турнирная таблица</option><option value="scorers">Бомбардиры</option><option value="assists">Ассистенты</option><option value="ratings">Средняя оценка</option><option value="keepers">Вратари · сухие матчи</option><option value="matches">Матчи выбранного турнира</option></select><input id="tableQuickSearch" class="form-control table-quick-search" placeholder="Найти турнир, клуб или игрока..."><select id="tableRegionFilter" class="form-control"><option value="all">Все регионы</option><option value="Europe">Европа</option><option value="Africa">Африка</option><option value="Asia">Азия</option><option value="North America">Северная Америка</option><option value="South America">Южная Америка</option><option value="Oceania">Океания</option></select><select id="tableStatusFilter" class="form-control"><option value="all">Все статусы</option><option value="active">Идёт</option><option value="upcoming">Предстоит</option><option value="completed">Завершён</option></select><select id="tableSortFilter" class="form-control"><option value="default">Стандартная сортировка</option><option value="points">По очкам / результативности</option><option value="goalDifference">По разнице голов</option><option value="name">По названию</option><option value="strength">По силе / рейтингу</option><option value="matches">По числу матчей</option></select><button id="resetTableFilters" class="text-button">Сбросить</button><button id="copyTableBtn" class="btn btn-ghost">Копировать таблицу</button></div>
           <div id="tableSeasonRail" class="panel table-season-rail"></div>
           <div id="competitionDetails" class="panel competition-details hidden"></div>
           <div class="panel standings-panel"><div class="panel-head"><div><div class="eyebrow">SEASON ARCHIVE</div><h3 id="tableTitle">Турнирная таблица</h3></div><span class="muted-label" id="tableSubtitle">2018/19</span></div><div class="table-scroll"><table class="data-table"><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div></div>
@@ -238,7 +245,7 @@
 
         <section id="page-draws" class="page">
           <div class="page-intro"><div><div class="eyebrow">DRAW CEREMONY CENTER</div><h1>ЖЕРЕБЬЁВКИ <span>ТУРНИРОВ</span></h1><p>Отдельный архив жеребьёвок: квалификации, групповые этапы и плей-офф. Все пары формируются симуляцией и сохраняются в истории.</p></div><div class="intro-icon">⚽</div></div>
-          <div class="panel draw-toolbar"><select id="drawSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="drawTypeFilter" class="form-control"><option value="all">Все жеребьёвки</option><option value="club">Клубный плей-офф</option><option value="club-international">Международные клубные плей-офф</option><option value="club-groups">Группы клубных турниров</option><option value="club-qualification">Квалификации клубов</option><option value="national-qualification">Квалификации сборных</option><option value="national-groups">Группы сборных</option><option value="national-final">Плей-офф сборных</option><option value="national-youth-qualification">Квалификации молодёжных сборных</option><option value="national-youth-groups">Группы молодёжных сборных</option><option value="national-youth-final">Плей-офф молодёжных сборных</option></select><input id="drawSearch" class="form-control" placeholder="Найти турнир или команду..."><button id="copyDrawListBtn" class="btn btn-ghost">Копировать архив</button></div>
+          <div class="panel draw-toolbar"><select id="drawSeasonFilter" class="form-control"><option value="all">Все сезоны</option></select><select id="drawTypeFilter" class="form-control"><option value="all">Все жеребьёвки</option><option value="club">Клубный плей-офф</option><option value="club-international">Международные клубные плей-офф</option><option value="club-groups">Группы клубных турниров</option><option value="club-qualification">Квалификации клубов</option><option value="national-qualification">Квалификации сборных</option><option value="national-groups">Группы сборных</option><option value="national-final">Плей-офф сборных</option><option value="national-youth-qualification">Квалификации молодёжных сборных</option><option value="national-youth-groups">Группы молодёжных сборных</option><option value="national-youth-final">Плей-офф молодёжных сборных</option></select><input id="drawSearch" class="form-control" placeholder="Найти турнир, стадию или команду..."><select id="drawRegionFilter" class="form-control"><option value="all">Все регионы</option><option value="Europe">Европа</option><option value="Africa">Африка</option><option value="Asia">Азия</option><option value="North America">Северная Америка</option><option value="South America">Южная Америка</option><option value="Oceania">Океания</option></select><select id="drawStructureFilter" class="form-control"><option value="all">Любая структура</option><option value="groups">С группами</option><option value="pairs">С парами</option><option value="participants">С участниками</option></select><select id="drawSortFilter" class="form-control"><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option><option value="name">По названию</option><option value="teams">По числу команд</option></select><button id="resetDrawFilters" class="text-button">Сбросить</button><button id="copyDrawListBtn" class="btn btn-ghost">Копировать архив</button></div>
           <div class="draw-layout"><div id="drawEventList" class="draw-event-list"></div><div id="drawDetail" class="panel draw-detail-panel"></div></div>
         </section>
         <section id="page-national-teams" class="page">

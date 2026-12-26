@@ -343,10 +343,10 @@ window.FO_ENGINE = (() => {
     recordDraw(world,{type:comp.qualificationOnly?'club-qualification':comp.kind==='continental'?'club-international':'club',competitionId:comp.id,competitionName:comp.name,region:comp.region||'',stage:comp.drawStage,roundNumber:comp.roundNumber||0,week:world.calendarWeek||0,pairs:pairs.map(([a,b])=>({aId:a.id,a:a.name,bId:b.id,b:b.name})),byes:byes.map(t=>({id:t.id,name:t.name})),bye:byes.length===1?{id:byes[0].id,name:byes[0].name}:null,participants:teams.map(t=>({id:t.id,name:t.name,country:t.country}))});
     return pairs;
   }
-  function createScheduledCompetition(world,name,kind,region,clubs,startWeek,interval=7,deferDraw=false,maxTeams=64){
-    const ids=[...new Set(clubs.map(c=>c.id))].slice(0,maxTeams);
-    if(ids.length<4)return null;
-    const comp={id:uid('comp'),name,kind,region,season:world.season,teamIds:ids,participantIds:ids.slice(),roundNumber:0,nextWeek:startWeek,startWeek,interval,leg:1,firstLegs:[],matchLog:[],status:'upcoming',winnerId:null,winnerName:null,results:[],twoLegged:kind==='continental'||kind==='qualification',createdAt:Date.now(),drawPairs:null};
+  function createScheduledCompetition(world,name,kind,region,clubs,startWeek,interval=7,deferDraw=false,maxTeams=64,allowEmpty=false){
+    const ids=[...new Set((clubs||[]).map(c=>c.id))].slice(0,maxTeams);
+    if(ids.length<4&&!allowEmpty)return null;
+    const comp={id:uid('comp'),name,kind,region,season:world.season,teamIds:ids,participantIds:ids.slice(),roundNumber:0,nextWeek:startWeek,startWeek,interval,leg:1,firstLegs:[],matchLog:[],status:'upcoming',winnerId:null,winnerName:null,results:[],twoLegged:kind==='continental'||kind==='qualification',createdAt:Date.now(),drawPairs:null,accessModel:null};
     world.competitions.push(comp);if(!deferDraw)createCompetitionDraw(world,comp);return comp;
   }
   function createContinentalWithQualifiers(world,name,region,ranked,startWeek){
@@ -398,6 +398,174 @@ window.FO_ENGINE = (() => {
     return {main:createScheduledCompetition(world,name,'domestic',country,pool,startWeek,7,false),qual:null};
   }
   function compactCompetitionMatch(r){return {id:r.id,season:r.season,leagueId:r.leagueId,leagueName:r.leagueName,tournamentId:r.tournamentId,tournamentName:r.tournamentName,stage:r.stage,round:r.round||null,date:r.date,homeId:r.homeId||null,awayId:r.awayId||null,home:r.home,away:r.away,homeGoals:r.homeGoals,awayGoals:r.awayGoals,regulationHomeGoals:r.regulationHomeGoals??r.homeGoals,regulationAwayGoals:r.regulationAwayGoals??r.awayGoals,homeManager:r.homeManager||'',awayManager:r.awayManager||'',homeFormation:r.homeFormation||'',awayFormation:r.awayFormation||'',weather:r.weather||'',substitutionLimit:r.substitutionLimit||3,matchdayBenchSize:r.matchdayBenchSize||7,events:Array.isArray(r.events)?r.events.map(x=>({...x})):[],substitutions:Array.isArray(r.substitutions)?r.substitutions.map(compactSubstitution):[],performances:Array.isArray(r.performances)?r.performances.map(x=>({...x})):[],teamStats:r.teamStats?JSON.parse(JSON.stringify(r.teamStats)):null,bestPlayer:r.bestPlayer,bestPlayerId:r.bestPlayerId,bestPlayerRating:r.bestPlayerRating,leg:r.leg,group:r.group||null,aggregate:r.aggregate||null,extraTime:r.extraTime?{...r.extraTime}:null,penalties:r.penalties||null,penaltyWinner:r.penaltyWinner||null,penaltyWinnerId:r.penaltyWinnerId||null,winnerId:r.winnerId||null};}
+  const UEFA_ACCESS_2018=['Испания','Англия','Германия','Италия','Франция','Россия','Португалия','Украина','Бельгия','Турция','Чехия','Швейцария','Нидерланды','Греция','Австрия','Хорватия','Дания','Шотландия','Беларусь','Швеция','Польша','Израиль','Кипр','Норвегия','Азербайджан','Сербия','Болгария','Румыния','Словакия','Словения','Венгрия','Казахстан','Молдова','Исландия','Грузия','Финляндия','Албания','Босния и Герцеговина','Ирландия','Литва','Латвия','Эстония','Армения','Северная Ирландия','Люксембург','Мальта','Фарерские острова','Черногория','Уэльс','Лихтенштейн'];
+  function internationalAssociationRecords(world,region,rankOrder=[]){
+    const lowerIds=new Set((PROMOTION_PAIRS||[]).map(x=>x[1]));
+    const candidates=(D.leagues||[]).filter(l=>l.region===region&&!lowerIds.has(l.id));
+    const byCountry=new Map();
+    candidates.forEach(l=>{const old=byCountry.get(l.country);if(!old||l.teams.length>old.teams.length)byCountry.set(l.country,l);});
+    const clubsByLeague=new Map();(world.clubs||[]).forEach(c=>{const k=c.leagueId||'';if(!clubsByLeague.has(k))clubsByLeague.set(k,[]);clubsByLeague.get(k).push(c);});
+    const records=[];
+    const keys=[...rankOrder,...[...byCountry.keys()].filter(x=>!rankOrder.includes(x)).sort((a,b)=>a.localeCompare(b,'ru'))];
+    const currentYear=Number(String(world.season||'').slice(0,4))||2018,previousSeason=`${currentYear-1}/${String(currentYear).slice(-2)}`;
+    const previousTables=world.domesticFinalTables?.[previousSeason]||{};
+    keys.forEach(country=>{const league=byCountry.get(country);if(!league)return;const raw=clubsByLeague.get(league.id)||[];const index=new Map(raw.map(c=>[normalizeNameKey(c.name),c]));const historical=(league.teams||[]).map(name=>index.get(normalizeNameKey(name))).filter(Boolean);const savedIds=previousTables[league.id];const saved=savedIds?.length?savedIds.map(id=>raw.find(c=>c.id===id)).filter(Boolean):[];const ordered=saved.length?saved:historical;if(ordered.length<1)return;const included=new Set(ordered.map(c=>c.id));raw.filter(c=>!included.has(c.id)).sort((a,b)=>(b.power||0)-(a.power||0)).forEach(c=>ordered.push(c));records.push({country,league,clubs:ordered});});
+    return records;
+  }
+  function takeAssociationClub(record,position,claimed){
+    if(!record)return null;for(let i=Math.max(0,Number(position)||0);i<record.clubs.length;i++){const club=record.clubs[i];if(!claimed.has(club.id))return club;}return null;
+  }
+  function takeDistributed(records,slots,claimed){
+    const out=[];records.forEach(r=>{const count=Number(slots[r.country])||0;let taken=0;while(taken<count){const club=takeAssociationClub(r,0,claimed);if(!club)break;claimed.add(club.id);out.push(club);taken++;}});return out;
+  }
+  function fillFromAssociations(records,claimed,count,startPosition=0){
+    const out=[];for(let pos=startPosition;out.length<count&&pos<40;pos++){for(const rec of records){if(out.length>=count)break;const club=takeAssociationClub(rec,pos,claimed);if(club){claimed.add(club.id);out.push(club);}}}return out;
+  }
+  function previousDomesticCupWinner(world,country){
+    const year=Number(String(world.season||'').slice(0,4))||2018,previous=`${year-1}/${String(year).slice(-2)}`;
+    const trophy=(world.trophies||[]).find(t=>t.season===previous&&t.type==='domestic'&&t.winnerClubId&&world.clubs.some(c=>c.id===t.winnerClubId&&c.country===country));
+    return trophy?world.clubs.find(c=>c.id===trophy.winnerClubId)||null:null;
+  }
+  function takeCupWinnerOrLeaguePlace(world,record,claimed){
+    const cup=previousDomesticCupWinner(world,record.country);if(cup&&!claimed.has(cup.id)){claimed.add(cup.id);return cup;}
+    const club=takeAssociationClub(record,0,claimed);if(club)claimed.add(club.id);return club;
+  }
+  function fillCupWinnersThenLeague(world,records,claimed,count,startPosition=0){
+    const out=[];for(const r of records){if(out.length>=count)break;const cup=previousDomesticCupWinner(world,r.country);if(cup&&!claimed.has(cup.id)){claimed.add(cup.id);out.push(cup);}}
+    if(out.length<count)out.push(...fillFromAssociations(records,claimed,count-out.length,startPosition));return out;
+  }
+  function createInternationalParent(world,name,region,startWeek,{direct=[],groupStage=true,twoLegged=false,requiredExternalDrops=0}={}){
+    const comp=createScheduledCompetition(world,name,'continental',region,direct,startWeek,7,true,64,true);if(!comp)return null;
+    comp.status='waiting-qualification';comp.directTeamIds=direct.map(c=>c.id);comp.teamIds=direct.map(c=>c.id);comp.participantIds=direct.map(c=>c.id);comp.groupStageEnabled=!!groupStage;comp.twoLegged=!!twoLegged;comp.requiredExternalDrops=Math.max(0,Number(requiredExternalDrops)||0);comp.externalDropTeamIds=[];comp.accessModel='association-slots-2018';return comp;
+  }
+  function activateInternationalParent(world,parent,week){
+    if(!parent||parent.status!=='waiting-qualification')return false;
+    const routesRemaining=Math.max(0,Number(parent.qualificationRoutesRemaining)||0);
+    const externalCount=(parent.externalDropTeamIds||[]).length;
+    if(routesRemaining>0||externalCount<Math.max(0,Number(parent.requiredExternalDrops)||0))return false;
+    parent.teamIds=[...new Set([...(parent.directTeamIds||[]),...(parent.qualifiedRouteTeamIds||[]),...(parent.externalDropTeamIds||[])])];
+    parent.participantIds=parent.teamIds.slice();parent.status='upcoming';parent.nextWeek=Math.max(Number(parent.startWeek)||4,(Number(week)||Number(world.calendarWeek)||0)+1);parent.roundNumber=0;parent.leg=1;parent.firstLegs=[];parent.drawPairs=null;
+    if(parent.groupStageEnabled)createCompetitionGroupStage(world,parent,week);
+    else createCompetitionDraw(world,parent,'Жеребьёвка основного этапа');
+    addNews(world,'club',`${parent.name}: состав участников определён`,`В основной этап вышли ${parent.teamIds.length} клубов с учётом квалификации и переходов из других турниров.`);
+    return true;
+  }
+  function createInternationalQualification(world,name,region,entrants,startWeek,parent,opts={}){
+    const comp=createScheduledCompetition(world,name,'qualification',region,entrants,startWeek,opts.interval||2,true,64,!!opts.allowEmpty);if(!comp)return null;
+    comp.qualificationOnly=true;comp.parentCompetitionId=parent?.id||null;comp.mainCompetitionName=parent?.name||'';comp.twoLegged=opts.twoLegged!==false;comp.stopAfterRound=0;comp.accessModel='association-slots-2018';comp.directTeamIds=comp.teamIds.slice();comp.qualifiedRouteTeamIds=[];comp.dropLimit=Math.max(0,Number(opts.dropLimit)||0);
+    if(opts.waitingForRoute){comp.status='waiting-qualification';comp.drawPairs=null;comp.drawByeIds=[];}
+    if(opts.dropTarget){comp.dropTargetCompetitionId=opts.dropTarget.id;comp.dropEligibleIds=opts.dropEligibleIds?opts.dropEligibleIds.slice():null;}
+    if(opts.waitingForDrop){comp.status='waiting-qualification';comp.dropReceivable=true;comp.requiredParticipants=opts.requiredParticipants||32;comp.teamIds=entrants.map(c=>c.id);comp.participantIds=comp.teamIds.slice();}
+    if(!opts.waitingForDrop&&!opts.waitingForRoute){const shuffled=shuffleDraw((comp.teamIds||[]).slice()),pairs=[];while(shuffled.length>=2){const a=shuffled.shift(),b=shuffled.pop();pairs.push([a,b]);}comp.drawPairs=pairs;comp.drawByeIds=[];comp.drawRound=0;comp.drawStage=opts.drawLabel||'Жеребьёвка квалификации';recordDraw(world,{type:'club-qualification',competitionId:comp.id,competitionName:comp.name,region:comp.region||'',stage:comp.drawStage,roundNumber:0,week:world.calendarWeek||0,pairs:pairs.map(([a,b])=>({aId:a,a:world.clubs.find(c=>c.id===a)?.name||a,bId:b,b:world.clubs.find(c=>c.id===b)?.name||b})),byes:[],participants:comp.teamIds.map(id=>{const c=world.clubs.find(x=>x.id===id);return {id,name:c?.name||id,country:c?.country||''};})});}
+    if(parent){parent.qualificationId=comp.id;parent.qualificationRoutesRemaining=(Number(parent.qualificationRoutesRemaining)||0)+1;}
+    return comp;
+  }
+  function registerInitialInternationalTickets(world,allocations){
+    const seen=new Map(),entries=[];allocations.forEach(a=>{(a.clubs||[]).forEach(c=>{if(!c||seen.has(c.id))return;seen.set(c.id,a.name);entries.push({clubId:c.id,clubName:c.name,country:c.country,competitionName:a.name,route:a.route||'Национальный чемпионат'});});});
+    world.internationalQualificationLedger={season:world.season,entries,transitions:[],uniqueClubCount:entries.length,duplicateStarts:0};return seen;
+  }
+  function receiveInternationalDrops(world,targetId,losers,fromComp,week){
+    if(!targetId||!losers?.length)return;const target=(world.competitions||[]).find(c=>c.id===targetId);if(!target)return;
+    const ids=losers.filter(Boolean),clubIndex=getClubIndex(world);const allowed=fromComp.dropEligibleIds?new Set(fromComp.dropEligibleIds):null;const eligible=ids.filter(id=>!allowed||allowed.has(id));if(!eligible.length)return;
+    if(world.internationalQualificationLedger){eligible.forEach(id=>{const club=clubIndex.get(id);world.internationalQualificationLedger.transitions.push({clubId:id,clubName:club?.name||id,from:fromComp.name,to:target.name,season:world.season,week});});}
+    if(target.dropReceivable){target.teamIds=[...new Set([...(target.teamIds||[]),...eligible])];target.participantIds=target.teamIds.slice();if(target.teamIds.length>=target.requiredParticipants&&!target.drawPairs){target.status='upcoming';target.nextWeek=week+1;createCompetitionDraw(world,target,'Жеребьёвка квалификации после перехода');}}
+    else if(Number(target.requiredExternalDrops)>0){
+      target.externalDropTeamIds=[...new Set([...(target.externalDropTeamIds||[]),...eligible])];
+      target.teamIds=[...new Set([...(target.directTeamIds||[]),...(target.qualifiedRouteTeamIds||[]),...target.externalDropTeamIds])];target.participantIds=target.teamIds.slice();
+      activateInternationalParent(world,target,week);
+    }else{
+      target.directTeamIds=[...new Set([...(target.directTeamIds||[]),...eligible])];target.teamIds=[...new Set([...(target.directTeamIds||[]),...(target.qualifiedRouteTeamIds||[])])];target.participantIds=target.teamIds.slice();
+      if(target.status==='waiting-qualification'&&!target.qualificationId){target.status='upcoming';target.nextWeek=week+1;if(target.groupStageEnabled)createCompetitionGroupStage(world,target,week);else createCompetitionDraw(world,target,'Жеребьёвка основного этапа');}
+    }
+  }
+  function initializeAssociationBasedCompetitions2018(world,startWeek=4){
+    const allocations=[];const claimed=new Set();const mark=(name,clubs,route)=>{const fresh=[...new Map((clubs||[]).filter(Boolean).map(c=>[c.id,c])).values()];if(fresh.length)allocations.push({name,clubs:fresh,route});return fresh;};
+    const eu=internationalAssociationRecords(world,'Europe',UEFA_ACCESS_2018);
+    if((Number(String(world.season||'').slice(0,4))||2018)>2018){initCountryCoefficients(world);const rank=new Map(UEFA_ACCESS_2018.map((c,i)=>[c,i]));eu.sort((a,b)=>(Number(world.countryCoefficients?.[b.country]?.current)||0)-(Number(world.countryCoefficients?.[a.country]?.current)||0)||(rank.get(a.country)??999)-(rank.get(b.country)??999));}
+    const uclSlots={'Испания':4,'Англия':4,'Германия':4,'Италия':4,'Франция':2,'Россия':2,'Португалия':1,'Украина':1,'Бельгия':1,'Турция':1,'Чехия':1};
+    const uclDirectList=takeDistributed(eu,uclSlots,claimed);
+    // In 2018/19 the UCL holder's vacancy went to the Czech champion and the UEL holder's vacancy to France's third place.
+    const franceRecord=eu.find(r=>r.country==='Франция'),franceThird=takeAssociationClub(franceRecord,2,claimed);if(franceThird){claimed.add(franceThird.id);uclDirectList.push(franceThird);}
+    const uclDirect=mark('UEFA Champions League',uclDirectList,'Прямое место по таблице / вакантное место держателя титула');
+    // UEFA 2018/19: a compact simulation of the final access rounds. The earlier qualifying rounds are not shown in full.
+    const uclChampQual=eu.slice(11,19).map(r=>takeAssociationClub(r,0,claimed)).filter(Boolean);uclChampQual.forEach(c=>claimed.add(c.id));
+    const leaguePathCountries=[['Франция',3],['Россия',2],['Португалия',1],['Украина',1],['Бельгия',1],['Турция',1],['Чехия',1],['Швейцария',1]];
+    const uclLeagueQ3=leaguePathCountries.map(([country,pos])=>{const r=eu.find(x=>x.country===country);const c=takeAssociationClub(r,pos,claimed);if(c)claimed.add(c.id);return c;}).filter(Boolean);
+    const ucl=createInternationalParent(world,'UEFA Champions League','Europe',startWeek,{direct:uclDirect,groupStage:true});
+    const uelDirect=[];
+    eu.slice(0,5).forEach(r=>{const cupOrLeague=takeCupWinnerOrLeaguePlace(world,r,claimed);if(cupOrLeague)uelDirect.push(cupOrLeague);const nextLeague=takeAssociationClub(r,0,claimed);if(nextLeague){claimed.add(nextLeague.id);uelDirect.push(nextLeague);}});
+    eu.slice(5,12).forEach(r=>{const c=takeCupWinnerOrLeaguePlace(world,r,claimed);if(c)uelDirect.push(c);});
+    const uel=createInternationalParent(world,'UEFA Europa League','Europe',startWeek+6,{direct:uelDirect,groupStage:true});
+    if(uel&&ucl)uel.crossDropSourceId=ucl.id;
+    // Four champions-path play-off losers and six league-path third-round / play-off losers move to the UEL group stage.
+    createInternationalQualification(world,'UEFA Champions League · Плей-офф · путь чемпионов','Europe',uclChampQual,startWeek,ucl,{dropTarget:uel,drawLabel:'Плей-офф · путь чемпионов'});
+    const uclLeaguePlayoff=createInternationalQualification(world,'UEFA Champions League · Плей-офф · путь лиг','Europe',[],startWeek+4,ucl,{allowEmpty:true,waitingForRoute:true,dropTarget:uel,drawLabel:'Плей-офф · путь лиг'});
+    createInternationalQualification(world,'UEFA Champions League · Третий раунд · путь лиг','Europe',uclLeagueQ3,startWeek+2,uclLeaguePlayoff,{dropTarget:uel,drawLabel:'Третий раунд · путь лиг'});
+    const uelChampQual=fillFromAssociations(eu,claimed,16,0),uelLeagueQual=fillFromAssociations(eu,claimed,26,0);
+    createInternationalQualification(world,'UEFA Europa League · Квалификация · путь чемпионов','Europe',uelChampQual,startWeek+6,uel,{drawLabel:'Квалификация · путь чемпионов'});
+    createInternationalQualification(world,'UEFA Europa League · Квалификация · путь лиг','Europe',uelLeagueQual,startWeek+6,uel,{drawLabel:'Квалификация · путь лиг'});
+    mark('UEFA Champions League',uclChampQual,'Плей-офф · путь чемпионов');
+    mark('UEFA Champions League',uclLeagueQ3,'Третий раунд / плей-офф · путь лиг');
+    mark('UEFA Europa League',uelDirect.concat(uelChampQual,uelLeagueQual),'17 прямых мест / две квалификационные ветки');
+    // The Conference League starts in 2021/22, not in the 2018/19 season.
+    if((Number(String(world.season||'').slice(0,4))||2018)>=2021){
+      const conference=fillFromAssociations(eu,claimed,32,0);const cMain=createInternationalParent(world,'UEFA Conference League','Europe',startWeek+6,{direct:conference.slice(0,8),groupStage:true});
+      if(cMain){const cQual=conference.slice(8);createInternationalQualification(world,'UEFA Conference League · Квалификация','Europe',cQual,startWeek+6,cMain);mark('UEFA Conference League',conference,'Следующие места национальных лиг');}
+    }
+    // CONMEBOL 2019: Libertadores has three preliminary phases (6 -> 16 -> 8 -> 4 group places).
+    // Sudamericana starts with 44 association qualifiers; 22 winners join 10 Libertadores transfers.
+    const saOrder=['Аргентина','Бразилия','Боливия','Чили','Колумбия','Эквадор','Парагвай','Перу','Уругвай','Венесуэла'];
+    const sa=internationalAssociationRecords(world,'South America',saOrder);
+    const libPhase1Slots={'Боливия':1,'Эквадор':1,'Парагвай':1,'Перу':1,'Уругвай':1,'Венесуэла':1};
+    const libPhase1Teams=takeDistributed(sa,libPhase1Slots,claimed);
+    const libPhase2Slots={'Аргентина':2,'Бразилия':3,'Боливия':1,'Чили':1,'Колумбия':1,'Эквадор':1,'Парагвай':1,'Перу':1,'Уругвай':1,'Венесуэла':1};
+    const libPhase2Direct=takeDistributed(sa,libPhase2Slots,claimed);
+    const libDirect=fillFromAssociations(sa,claimed,28,0);
+    const lib=createInternationalParent(world,'Copa Libertadores','South America',startWeek+6,{direct:libDirect,groupStage:true});
+    const libPhase3=createInternationalQualification(world,'Copa Libertadores · Fase 3','South America',[],startWeek+4,lib,{allowEmpty:true,waitingForRoute:true,dropLimit:2});
+    const libPhase2=createInternationalQualification(world,'Copa Libertadores · Fase 2','South America',libPhase2Direct,startWeek+2,libPhase3,{waitingForRoute:true});
+    createInternationalQualification(world,'Copa Libertadores · Fase 1','South America',libPhase1Teams,startWeek,libPhase2);
+
+    const sudSlots={'Аргентина':6,'Бразилия':6,'Боливия':4,'Чили':4,'Колумбия':4,'Эквадор':4,'Парагвай':4,'Перу':4,'Уругвай':4,'Венесуэла':4};
+    const sudFirstPhaseTeams=takeDistributed(sa,sudSlots,claimed);
+    const sud=createInternationalParent(world,'Copa Sudamericana','South America',startWeek+9,{direct:[],groupStage:false,requiredExternalDrops:10});
+    const sudFirstPhase=createInternationalQualification(world,'Copa Sudamericana · Primera fase','South America',sudFirstPhaseTeams,startWeek+3,sud,{drawLabel:'Primera fase · 44 клубов'});
+    if(lib){lib.externalDropTargetCompetitionId=sud?.id||null;}
+    if(libPhase3&&sud){libPhase3.dropTargetCompetitionId=sud.id;}
+    mark('Copa Libertadores',libDirect.concat(libPhase2Direct,libPhase1Teams),'Квоты ассоциаций · три предварительные фазы');
+    mark('Copa Sudamericana',sudFirstPhaseTeams,'Национальные квоты · Primera fase');
+    // CAF: 32-team Champions League qualification. All 16 losers enter the Confederation Cup play-off.
+    const afr=internationalAssociationRecords(world,'Africa',['Египет','Марокко','Тунис','Алжир','ЮАР','Нигерия','Гана','ДР Конго','Судан','Замбия','Ангола','Танзания','Кения','Кот-д\'Ивуар']);
+    const cafClTeams=fillFromAssociations(afr,claimed,32,0),cafCl=createInternationalParent(world,'CAF Champions League','Africa',startWeek+2,{direct:[],groupStage:true});
+    const cafCcTeams=fillCupWinnersThenLeague(world,afr,claimed,16,1),cafCc=createInternationalParent(world,'CAF Confederation Cup','Africa',startWeek+4,{direct:[],groupStage:true});
+    if(cafCl){createInternationalQualification(world,'CAF Champions League · Раунд 1','Africa',cafClTeams,startWeek+2,cafCl,{dropTarget:null});}
+    if(cafCc){createInternationalQualification(world,'CAF Confederation Cup · Раунд 1','Africa',cafCcTeams,startWeek+4,cafCc,{waitingForDrop:true,requiredParticipants:32});}
+    // Attach Champions League qualifier losers to the Confederation Cup qualifying play-off.
+    const cafClQual=world.competitions.find(c=>c.name==='CAF Champions League · Раунд 1'&&c.season===world.season);
+    if(cafClQual&&cafCc){cafClQual.dropTargetCompetitionId=world.competitions.find(c=>c.name==='CAF Confederation Cup · Раунд 1'&&c.season===world.season)?.id||null;}
+    mark('CAF Champions League',cafClTeams,'Чемпионат страны / квалификация');mark('CAF Confederation Cup',cafCcTeams,'Национальная лига / кубок');
+    // AFC: two ACL qualifying paths; losses from the lower-ranked path move to the AFC Cup.
+    const afc=internationalAssociationRecords(world,'Asia',['Япония','Южная Корея','Саудовская Аравия','Иран','Китай','Австралия','ОАЭ','Катар','Узбекистан','Ирак','Таиланд','Малайзия','Индия','Индонезия','Вьетнам']);
+    const aclDirect=fillFromAssociations(afc,claimed,24,0),aclHigh=fillFromAssociations(afc,claimed,8,1),aclLow=fillFromAssociations(afc,claimed,8,2);
+    const acl=createInternationalParent(world,'AFC Champions League','Asia',startWeek+2,{direct:aclDirect,groupStage:true});
+    if(acl){createInternationalQualification(world,'AFC Champions League · Квалификация верхнего пути','Asia',aclHigh,startWeek+2,acl);createInternationalQualification(world,'AFC Champions League · Квалификация нижнего пути','Asia',aclLow,startWeek+2,acl,{dropTarget:null});}
+    const afcCupDirect=fillCupWinnersThenLeague(world,afc,claimed,12,3),afcCup=createInternationalParent(world,'AFC Cup','Asia',startWeek+4,{direct:afcCupDirect,groupStage:true});
+    const aclLowQ=world.competitions.find(c=>c.name==='AFC Champions League · Квалификация нижнего пути'&&c.season===world.season);if(aclLowQ&&afcCup)aclLowQ.dropTargetCompetitionId=afcCup.id;
+    mark('AFC Champions League',aclDirect.concat(aclHigh,aclLow),'Места ассоциаций / квалификация');mark('AFC Cup',afcCupDirect,'Следующие места ассоциаций');
+    // CONCACAF 2019: two distinct knockout competitions; no shared starting entries.
+    const conc=internationalAssociationRecords(world,'North America',['Мексика','США','Коста-Рика','Гондурас','Панама','Гватемала','Сальвадор','Канада','Ямайка','Тринидад и Тобаго']);
+    const ccl=fillFromAssociations(conc,claimed,16,0),league=fillCupWinnersThenLeague(world,conc,claimed,16,1);
+    const cclComp=createScheduledCompetition(world,'CONCACAF Champions League','continental','North America',ccl,startWeek+2,7,false,32);
+    const concLeague=createScheduledCompetition(world,'CONCACAF League','continental','North America',league,startWeek+4,7,false,32);
+    if(cclComp) cclComp.accessModel='association-slots-2018';if(concLeague)concLeague.accessModel='association-slots-2018';mark('CONCACAF Champions League',ccl,'Национальная лига');mark('CONCACAF League',league,'Следующие места ассоциаций');
+    // OFC: 16 clubs drawn from national champions and next eligible league places.
+    const ofc=internationalAssociationRecords(world,'Oceania',['Новая Зеландия','Фиджи','Новая Каледония','Таити','Соломоновы Острова','Вануату','Папуа — Новая Гвинея']);
+    const ofcTeams=fillFromAssociations(ofc,claimed,16,0);const ofcComp=createScheduledCompetition(world,'OFC Champions League','continental','Oceania',ofcTeams,startWeek+3,7,true,32);
+    if(ofcComp){ofcComp.groupStageEnabled=true;createCompetitionGroupStage(world,ofcComp,startWeek+2);ofcComp.accessModel='association-slots-2018';}mark('OFC Champions League',ofcTeams,'Чемпионаты ассоциаций');
+    registerInitialInternationalTickets(world,allocations);
+    return world.competitions;
+  }
+
   function initializeSeasonCompetitions(world,reset=false){
     if(!world.competitions)world.competitions=[];world.drawHistory=Array.isArray(world.drawHistory)?world.drawHistory:[];
     if(!reset&&world.competitions.some(c=>c.season===world.season))return world.competitions;
@@ -405,20 +573,13 @@ window.FO_ENGINE = (() => {
     const topByCountry=new Map();D.leagues.forEach(l=>{const old=topByCountry.get(l.country);if(!old||l.teams.length>old.teams.length)topByCountry.set(l.country,l);});
     let domesticIndex=0;
     (D.cups||[]).forEach(row=>{const [name,country]=row;const all=world.clubs.filter(c=>c.country===country).sort((a,b)=>(b.power+(world.countryCoefficients?.[country]?.current||0)*.04)-(a.power+(world.countryCoefficients?.[country]?.current||0)*.04));if(all.length>=4){createDomesticCupWithQualifiers(world,name,country,all,8+(domesticIndex%5));domesticIndex++;}});
-    const regional=(region)=>world.clubs.filter(c=>c.region===region).sort((a,b)=>{const ca=world.countryCoefficients?.[a.country]?.current||0,cb=world.countryCoefficients?.[b.country]?.current||0;return (b.power+cb*.16)-(a.power+ca*.16);});
-    const eu=regional('Europe');
-    const seasonStart=Number(String(world.season||'').slice(0,4))||0;
-    if(seasonStart>=2024&&eu.length>=36){
-      const ucl=createScheduledCompetition(world,'UEFA Champions League','continental','Europe',eu.slice(0,36),4,1,true,36);
-      if(ucl){ucl.status='league-phase';ucl.leaguePhase=true;ucl.twoLegged=true;if(!createUclLeagueFixtures(ucl)){world.competitions=world.competitions.filter(c=>c.id!==ucl.id);createContinentalWithQualifiers(world,'UEFA Champions League','Europe',eu.slice(0,48),4);}}
-    }else createContinentalWithQualifiers(world,'UEFA Champions League','Europe',eu.slice(0,48),4);
-    createContinentalWithQualifiers(world,'UEFA Europa League','Europe',eu.slice(48,96),5);
-    createContinentalWithQualifiers(world,'UEFA Conference League','Europe',eu.slice(96,144),6);
-    createContinentalWithQualifiers(world,'Copa Libertadores','South America',regional('South America').slice(0,48),7);
-    createContinentalWithQualifiers(world,'CONCACAF Champions Cup','North America',regional('North America').slice(0,48),8);
-    createContinentalWithQualifiers(world,'CAF Champions League','Africa',regional('Africa').slice(0,48),9);
-    createContinentalWithQualifiers(world,'AFC Champions League','Asia',regional('Asia').slice(0,48),10);
-    createContinentalWithQualifiers(world,'OFC Champions League','Oceania',regional('Oceania').slice(0,32),11);
+    const seasonStart=Number(String(world.season||'').slice(0,4))||2018;
+    if(seasonStart>=2024){
+      const regional=(region)=>world.clubs.filter(c=>c.region===region).sort((a,b)=>{const ca=world.countryCoefficients?.[a.country]?.current||0,cb=world.countryCoefficients?.[b.country]?.current||0;return (b.power+cb*.16)-(a.power+ca*.16);});
+      const eu=regional('Europe');const ucl=createScheduledCompetition(world,'UEFA Champions League','continental','Europe',eu.slice(0,36),4,1,true,36);if(ucl){ucl.status='league-phase';ucl.leaguePhase=true;ucl.twoLegged=true;if(!createUclLeagueFixtures(ucl)){world.competitions=world.competitions.filter(c=>c.id!==ucl.id);createContinentalWithQualifiers(world,'UEFA Champions League','Europe',eu.slice(0,48),4);}}
+      createContinentalWithQualifiers(world,'UEFA Europa League','Europe',eu.slice(48,96),5);createContinentalWithQualifiers(world,'UEFA Conference League','Europe',eu.slice(96,144),6);
+      createContinentalWithQualifiers(world,'Copa Libertadores','South America',regional('South America').slice(0,48),7);createContinentalWithQualifiers(world,'CONCACAF Champions Cup','North America',regional('North America').slice(0,48),8);createContinentalWithQualifiers(world,'CAF Champions League','Africa',regional('Africa').slice(0,48),9);createContinentalWithQualifiers(world,'AFC Champions League','Asia',regional('Asia').slice(0,48),10);createContinentalWithQualifiers(world,'OFC Champions League','Oceania',regional('Oceania').slice(0,32),11);
+    }else initializeAssociationBasedCompetitions2018(world,4);
     return world.competitions;
   }
   function competitionStage(teamCount){const target=knockoutTargetSize(teamCount);return target>=32?'1/16 финала':target>=16?'1/8 финала':target>=8?'Четвертьфинал':target>=4?'Полуфинал':'Финал';}
@@ -502,6 +663,8 @@ window.FO_ENGINE = (() => {
     const groupDraw=(world.drawHistory||[]).find(d=>d.id===comp.groupDrawId);if(groupDraw)groupDraw.tables=groups.map(g=>({name:g.name,table:g.table.map(x=>({...x}))}));
     let qualified=groups.flatMap(g=>g.table.slice(0,2).map(x=>x.id));
     if(groups.length===6&&qualified.length===12){const third=groups.map(g=>g.table[2]).filter(Boolean).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf);qualified.push(...third.slice(0,4).map(x=>x.id));}
+    if(comp.crossDropSourceId){const source=(world.competitions||[]).find(c=>c.id===comp.crossDropSourceId);const third=(source?.groupStageGroups||[]).map(g=>g.table?.find(x=>x.place===3)||g.table?.[2]).filter(Boolean).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf);qualified.push(...third.slice(0,8).map(x=>x.id));comp.crossDropTeamIds=third.slice(0,8).map(x=>x.id);}
+    if(comp.externalDropTargetCompetitionId){const third=groups.map(g=>g.table?.find(x=>x.place===3)||g.table?.[2]).filter(Boolean).sort((a,b)=>b.points-a.points||b.gd-a.gd||b.gf-a.gf).slice(0,8);comp.externalDropTeamIds=third.map(x=>x.id);receiveInternationalDrops(world,comp.externalDropTargetCompetitionId,comp.externalDropTeamIds,{id:comp.id,name:`${comp.name} · Групповой этап`},week);}
     comp.teamIds=[...new Set(qualified)];comp.participantIds=comp.teamIds.slice();comp.status='upcoming';comp.groupStageComplete=true;comp.groupCompletedWeek=week;comp.groupRound=6;comp.nextWeek=week+comp.interval;comp.roundNumber=0;comp.leg=1;comp.firstLegs=[];comp.drawPairs=null;comp.drawByeIds=[];
     if(comp.teamIds.length<=1)completeCompetition(world,comp,comp.teamIds[0]);else createCompetitionDraw(world,comp,competitionStage(comp.teamIds.length));
   }
@@ -561,10 +724,24 @@ window.FO_ENGINE = (() => {
       addNews(world,'club',`${winner.name} выиграл ${comp.name}`,`${winner.name} стал победителем ${comp.name} в сезоне ${world.season}.`);
     }
   }
-  function completeQualification(world,comp,winners,week){
-    comp.status='completed';comp.completedAt=Date.now();comp.completedWeek=week;comp.qualifiedTeamIds=winners.slice();
+  function completeQualification(world,comp,winners,week,losers=[]){
+    comp.status='completed';comp.completedAt=Date.now();comp.completedWeek=week;comp.qualifiedTeamIds=winners.slice();comp.eliminatedTeamIds=losers.slice();
     const parent=(world.competitions||[]).find(c=>c.id===comp.parentCompetitionId);
-    if(parent){parent.teamIds=[...new Set([...(parent.directTeamIds||[]),...winners])];parent.participantIds=parent.teamIds.slice();parent.status='upcoming';parent.nextWeek=Math.max(Number(parent.startWeek)||4,week+1);parent.roundNumber=0;parent.leg=1;parent.firstLegs=[];if(parent.groupStageEnabled)createCompetitionGroupStage(world,parent,week);else createCompetitionDraw(world,parent,'Жеребьёвка основного этапа');addNews(world,'club',`${parent.name}: квалификация завершена`,`В основной этап вышли ${winners.length} клубов из квалификации.`);}
+    if(parent){
+      parent.qualifiedRouteTeamIds=[...new Set([...(parent.qualifiedRouteTeamIds||[]),...winners])];
+      parent.qualificationRoutesRemaining=Math.max(0,(Number(parent.qualificationRoutesRemaining)||1)-1);
+      parent.teamIds=[...new Set([...(parent.directTeamIds||[]),...parent.qualifiedRouteTeamIds])];parent.participantIds=parent.teamIds.slice();
+      if(parent.qualificationRoutesRemaining===0){activateInternationalParent(world,parent,week);}
+      else parent.status='waiting-qualification';
+    }
+    if(comp.dropTargetCompetitionId){
+      let dropLosers=losers.slice();
+      if(Number(comp.dropLimit)>0&&dropLosers.length>Number(comp.dropLimit)){
+        const stats=new Map();(comp.matchLog||[]).forEach(m=>{if(!m.homeId||!m.awayId)return;for(const [id,gf,ga] of [[m.homeId,Number(m.homeGoals)||0,Number(m.awayGoals)||0],[m.awayId,Number(m.awayGoals)||0,Number(m.homeGoals)||0]]){const st=stats.get(id)||{gf:0,ga:0};st.gf+=gf;st.ga+=ga;stats.set(id,st);}});
+        dropLosers=dropLosers.sort((a,b)=>{const A=stats.get(a)||{gf:0,ga:0},B=stats.get(b)||{gf:0,ga:0};return (B.gf-B.ga)-(A.gf-A.ga)||B.gf-A.gf||(getClubIndex(world).get(b)?.power||0)-(getClubIndex(world).get(a)?.power||0);}).slice(0,Number(comp.dropLimit));
+      }
+      receiveInternationalDrops(world,comp.dropTargetCompetitionId,dropLosers,comp,week);
+    }
   }
   function recordCompetitionCoefficient(world,comp,result,entrantCounts){
     if(!comp||!(comp.kind==='continental'||comp.coefficientEligible)||comp.qualificationOnly===false&&comp.kind==='qualification')return;
@@ -650,7 +827,7 @@ window.FO_ENGINE = (() => {
         });
         comp.leg=2;comp.nextWeek=week+2;
       }else{
-        const winners=[...(comp.drawByeIds||[])];
+        const winners=[...(comp.drawByeIds||[])],losers=[];
         pairs.forEach(pair=>{
           let winnerId=null;
           if(useLegs&&comp.leg===2){
@@ -669,9 +846,9 @@ window.FO_ENGINE = (() => {
             const result=simulateMatch(world,fixture,{...opts,_playersByClub:playersByClub});if(!result)return;
             winnerId=decideSingleMatchWinner(result,pair.a,pair.b);recordCompetitionCoefficient(world,comp,result,coefficientEntrants);comp.results.unshift(result.id);comp.matchLog=comp.matchLog||[];comp.matchLog.unshift(compactCompetitionMatch(result));played.push(result);
           }
-          if(winnerId)winners.push(winnerId);
+          if(winnerId){winners.push(winnerId);losers.push(winnerId===pair.a.id?pair.b.id:pair.a.id);}
         });
-        if(comp.qualificationOnly){completeQualification(world,comp,winners,week);continue;}
+        if(comp.qualificationOnly){if(comp.stopAfterRound===undefined||comp.stopAfterRound===comp.roundNumber){completeQualification(world,comp,winners,week,losers);continue;}}
         if(comp.playoffPhase){
           comp.teamIds=[...(comp.directTeamIds||[]),...winners];comp.participantIds=comp.teamIds.slice();comp.playoffPhase=false;comp.roundNumber=0;comp.leg=1;comp.firstLegs=[];comp.drawPairs=null;comp.drawByeIds=[];comp.twoLegged=true;
           if(comp.teamIds.length<=1)completeCompetition(world,comp,comp.teamIds[0]);
@@ -856,7 +1033,7 @@ window.FO_ENGINE = (() => {
       players.push(p);playersByClub.get(club.id).push(p);
     }
     players.forEach(p=>{p.nationality=canonicalNationality(p.nationality);});
-    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:38,globalWorldSeasonComplete:false};
+    const world={season:'2018/19',seasonNumber:1,calendarWeek:0,rounds:{},results:[],transfers:[],news:[],awards:[],trophies:[],clubs,players,careerPlayerId:null,activeMode:'simulation',lastSimulation:null,history:[],retiredPlayers:[],countryCoefficients:{},clubCoefficients:{},continentalHistory:[],drawHistory:[],competitions:[],managers:[],transferWindow:null,transferWindowsLog:[],createdAt:Date.now(),dataVersion:41,globalWorldSeasonComplete:false};
     // Ensure one balanced squad per club in a single indexed pass. This avoids repeatedly
     // filtering the entire 40k-player world while constructing the initial database.
     ensureWorldSquads(world);
@@ -2036,6 +2213,11 @@ window.FO_ENGINE = (() => {
   }
   function ageSeason(world){
     processLoanReturns(world,true);
+    // Preserve each completed domestic table for next season's international access list.
+    world.domesticFinalTables=world.domesticFinalTables||{};const savedTables={};
+    (D.leagues||[]).forEach(league=>{const table=standings(world,league.id);if(table.length)savedTables[league.id]=table.map(row=>row.id);});
+    world.domesticFinalTables[world.season]=savedTables;
+    const tableSeasons=Object.keys(world.domesticFinalTables).sort();while(tableSeasons.length>6){delete world.domesticFinalTables[tableSeasons.shift()];}
     world.retiredPlayers=world.retiredPlayers||[];
     world.players.forEach(p=>{
       if(p.isRetired)return;
@@ -2191,7 +2373,23 @@ window.FO_ENGINE = (() => {
       });
     }
     (world.players||[]).forEach(player=>{delete player.potential;delete player.fifaPotential;});
-    world.dataVersion=38;
+    if(previousDataVersion<41){
+      const currentSeasonComps=(world.competitions||[]).filter(c=>c.season===world.season);
+      const internationalRegions=new Set(['Europe','South America','Africa','Asia','North America','Oceania']);
+      const isInternational=c=>c?.accessModel==='association-slots-2018'||(internationalRegions.has(c?.region)&&(c?.kind==='continental'||c?.kind==='qualification'||c?.qualificationOnly))||/UEFA Champions League|UEFA Europa League|UEFA Conference League|Copa Libertadores|Copa Sudamericana|CAF Champions League|CAF Confederation Cup|AFC Champions League|AFC Cup|CONCACAF Champions League|CONCACAF League|CONCACAF Champions Cup|OFC Champions League/i.test(String(c?.name||''));
+      const internationalComps=currentSeasonComps.filter(isInternational),internationalIds=new Set(internationalComps.map(c=>c.id));
+      const internationalPlayed=internationalComps.some(c=>(c.matchLog||[]).length>0||(world.results||[]).some(r=>r.tournamentId===c.id));
+      const seasonYear=Number(String(world.season||'').slice(0,4))||2018;
+      if(!internationalPlayed&&seasonYear<2024){
+        world.competitions=(world.competitions||[]).filter(c=>!internationalIds.has(c.id));
+        world.drawHistory=(world.drawHistory||[]).filter(d=>!internationalIds.has(d.competitionId)&&!isInternational({name:d.competitionName}));
+        initializeAssociationBasedCompetitions2018(world,Math.max(4,(Number(world.calendarWeek)||0)+1));
+        world.internationalQualificationUpdate='Международные квалификации обновлены. Внутренние турниры и результаты сохранены.';
+      }else if(internationalPlayed){
+        world.internationalQualificationUpdate='Новая схема квалификаций начнёт действовать со следующего сезона, чтобы не менять уже сыгранные международные матчи.';
+      }
+    }
+    world.dataVersion=41;
     return world;
   }
   const PROMOTION_PAIRS=[
