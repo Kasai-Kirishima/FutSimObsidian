@@ -1040,3 +1040,34 @@ body[data-theme=light] .creator-club-search{background:#fff;border-color:#cbd6df
 @media(max-width:900px){.draw-layout{grid-template-columns:1fr}.draw-event-list{max-height:250px;grid-template-columns:repeat(2,minmax(0,1fr));overflow:auto}.draw-list-heading{grid-column:1/-1}.draw-detail-panel{min-height:350px}}
 @media(max-width:620px){.club-competition-row{grid-template-columns:30px minmax(0,1fr);gap:8px}.club-competition-meta{grid-column:2;display:flex;justify-content:space-between;align-items:center;justify-items:initial}.club-competition-icon{width:29px;height:29px}.draw-event-list{grid-template-columns:1fr;max-height:220px}.draw-detail-panel{padding:13px}.draw-detail-top{align-items:flex-start}.draw-copy-top{font-size:8px;padding:7px}.draw-detail-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.draw-view-tab{padding:7px 8px;font-size:9px}.draw-standing-head,.draw-standing-row{grid-template-columns:17px 19px minmax(0,1fr) 20px 40px 25px 24px;gap:3px;padding:7px 5px;font-size:8px}.draw-standing-name{font-size:8px}.draw-pair-card{grid-template-columns:19px minmax(0,1fr) 23px minmax(0,1fr);gap:5px;padding:9px 7px}.draw-pair-side{gap:5px}.draw-pair-side b{font-size:9px}.draw-pair-card .draw-national-mark,.draw-pair-card .draw-club-mark{width:21px;height:21px;flex-basis:21px;font-size:14px}.draw-pair-versus{font-size:8px}}
 .club-roster-box{grid-column:1/-1}
+
+/* v1.6.56 — real historical strength rankings and working tournament filters */
+.league-filter-panel{display:grid;grid-template-columns:minmax(220px,1.8fr) repeat(3,minmax(150px,1fr)) auto;gap:10px;align-items:center}
+.league-ranking-note{grid-column:1/-1;margin:0;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);color:var(--muted);font-size:10px;line-height:1.45}
+.league-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,285px),1fr));gap:12px;margin-top:13px}
+.league-directory-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,var(--panel),var(--bg2));box-shadow:0 7px 20px #00000012;transition:border-color .16s ease,transform .16s ease}
+.league-directory-card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));transform:translateY(-2px)}
+.league-directory-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.league-directory-region,.league-directory-clubs{color:var(--muted);font-size:9px}
+.league-directory-clubs{padding:4px 7px;border-radius:20px;background:var(--bg3);white-space:nowrap}
+.league-directory-card h3{margin:1px 0 0;font:700 21px 'Barlow Condensed',sans-serif;line-height:1.12;color:var(--text)}
+.league-directory-country{display:flex;gap:7px;align-items:center;color:var(--soft);font-size:11px}
+.league-directory-rankings{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.league-rating-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;font-size:9px;font-weight:700;line-height:1.25}
+.league-rating-pill.iffhs{border-color:#c9ff6438;background:#c9ff640c;color:var(--accent)}
+.league-rating-pill.uefa{border-color:#7ca8ff40;background:#7ca8ff0c;color:#9cbaff}
+.league-rating-pill.no-rating{color:var(--muted);font-weight:500}
+.league-ranking-caption{color:var(--muted);font-size:9px;line-height:1.4}
+.league-directory-footer{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto;padding-top:5px}
+.league-empty{grid-column:1/-1}
+.table-region-sub{display:block;margin-top:3px;color:var(--muted);font-size:9px;line-height:1.3}
+#tableBody td{vertical-align:middle}
+#tableBody .tournament-name-open small{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+#tableCountryFilter{min-width:140px}
+@media(max-width:1000px){.league-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.league-filter-panel .search-wrap{grid-column:1/-1}.league-ranking-note{grid-column:1/-1}}
+@media(max-width:560px){.league-filter-panel{grid-template-columns:1fr}.league-filter-panel .search-wrap{grid-column:auto}.league-directory-card{padding:12px}.league-directory-card h3{font-size:19px}}
+
+/* 1.6.56 historical strength labels */
+.league-rating-pill.power{border-color:#b7a1ff35;background:#b7a1ff0a;color:#c4b2ff}
+.league-ranking-note a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.draw-event-tags i{font-style:normal}
