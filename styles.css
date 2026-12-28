@@ -1071,3 +1071,7 @@ body[data-theme=light] .creator-club-search{background:#fff;border-color:#cbd6df
 .league-rating-pill.power{border-color:#b7a1ff35;background:#b7a1ff0a;color:#c4b2ff}
 .league-ranking-note a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .draw-event-tags i{font-style:normal}
+
+/* v1.6.57 — compact cross-navigation links in player and club details */
+.profile-entity-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.profile-entity-links .btn{min-height:30px;padding:6px 10px;font-size:12px}

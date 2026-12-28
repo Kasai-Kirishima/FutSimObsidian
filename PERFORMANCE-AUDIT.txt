@@ -1,0 +1,29 @@
+FUTSIM OBSIDIAN v1.6.57 — PERFORMANCE & STABILITY AUDIT
+Date: 2026-12-28
+Base: v1.6.56
+
+CHANGES
+- Added cached player and club directory indexes for profile lookups and competition archive rendering.
+- Competition archive now uses a prebuilt players-by-club index rather than repeatedly scanning all players for every competition.
+- Global search now uses a cached directory index and a short debounce. It does not create national-team squads while searching.
+- National-team list uses non-mutating previews. Only the selected team is materialized when opened.
+- Nationality alias normalization is cached. Generated players skip portrait-map lookup.
+- League directory builds one clubs-by-league index for each render instead of scanning the whole club list once per league.
+- Added/verified cross-navigation between player, club and league profiles.
+- Removed the oversized localStorage autosave fallback for full worlds. Saves use IndexedDB structured cloning; UI reports clearly when browser storage is unavailable and recommends exporting a backup. Legacy localStorage backups remain readable.
+
+TESTS RUN
+- JavaScript syntax: all files in js/*.js pass node --check.
+- Static resource audit: all local script/style references in index.html and local CSS url() references exist.
+- Desktop browser navigation: all 13 main sections opened and rendered, with no page errors.
+- Core UI flow: global search, selected national team, contracts modal, league search, league-to-table navigation, table filters, draw search and single-league round simulation. No page errors or console errors.
+- Profile navigation: player -> club -> league info and league table controls were present; player-to-club and club-to-league navigation opened.
+- Full-world round: 1,604 clubs, about 35.9k players, 1,037 existing results; one full-world round completed in about 1.14 seconds in the local harness. No potential fields detected.
+- Mobile layout at 390px: all 13 page containers activated and document/body width remained 390px without horizontal page overflow. Data tables intentionally retain their own horizontal scrolling.
+- Startup performance in local Chromium harness: initial world build about 1.58–1.70 s; UI preparation about 0.29–0.32 s; initial render about 0.015 s. Previously measured preparation was about 2.77 s.
+- League directory render about 0.17 s on full world; after this audit its club lookup was reduced to one pass over clubs per render.
+
+LIMITATIONS
+- The browser automation environment denies IndexedDB in its about:blank context. Therefore, a successful persistent IndexedDB transaction and subsequent restore could not be verified in this harness. The app reports that autosave is unavailable in this condition and instructs users to export a backup.
+- One broad end-to-end audit script exceeded the runner time limit; its relevant page, navigation, interaction, and simulation checks were rerun separately and passed. This is not a claim that every possible gameplay branch was exhaustively tested.
+- No production browser cross-device run was performed. Mobile layout was checked in Chromium emulation at 390px.

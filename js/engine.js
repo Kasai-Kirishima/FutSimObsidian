@@ -2483,25 +2483,37 @@ window.FO_ENGINE = (() => {
     if(world.players.length!==world._nationalPlayersLength){world._playerIndex=null;world._squadIndex=null;world._nationalPlayersLength=world.players.length;}
     return pool;
   }
-  function nationalTeams(world,region=null,ageRange=null){
-    const byNation=new Map();(world.players||[]).forEach(p=>{if(p.isRetired||!p.nationality||p.nationality==='Не указано')return;const nation=canonicalNationality(p.nationality);if(!byNation.has(nation))byNation.set(nation,[]);byNation.get(nation).push(p);});
+  function buildNationalTeamRecord(world,nation,ageRange=null,countryPool=null){
+    const members=ensureNationalTeamPlayers(world,nation,ageRange,23,countryPool||null);
+    const score=p=>Number(p.rating||0)+(Number(p.stats?.avgRating||0)*.3)+(Number(p.form||70)-70)*.035;
+    const sorted=members.slice().sort((a,b)=>score(b)-score(a)),roster=[];
+    NATIONAL_SQUAD_GROUPS.forEach(def=>{
+      sorted.filter(p=>playerPositionGroup(p.position)===def.group).slice(0,def.quota).forEach(p=>{if(!roster.includes(p))roster.push(p);});
+    });
+    sorted.forEach(p=>{if(roster.length<23&&!roster.includes(p))roster.push(p);});
+    const avg=arr=>arr.length?arr.reduce((sum,p)=>sum+Number(p.rating||0),0)/arr.length:0;
+    const gk=roster.filter(p=>p.position==='ВРТ'),def=roster.filter(p=>['ЦЗ','ЛЗ','ПЗ'].includes(p.position)),mid=roster.filter(p=>['ОПЗ','ЦП','АПЗ'].includes(p.position)),att=roster.filter(p=>['ЛВ','ПВ','ФРВ','НАП'].includes(p.position));
+    return {name:nation,region:nationalRegionFor(nation),power:Number(avg(roster).toFixed(1)),squad:roster,members:roster,depth:roster.length,poolDepth:members.length,ageBand:ageRange?.id||'Взрослая',goalkeeping:Number(avg(gk).toFixed(1)),defence:Number(avg(def).toFixed(1)),midfield:Number(avg(mid).toFixed(1)),attack:Number(avg(att).toFixed(1)),goalkeepers:gk.length,clubCount:new Set(roster.map(p=>p.clubId).filter(Boolean)).size,generatedCount:roster.filter(p=>p.nationalTeamGenerated).length};
+  }
+  function nationalTeam(world,nation,ageRange=null){
+    if(!world||!nation)return null;
+    const canonical=canonicalNationality(nation);
+    const pool=(world.players||[]).filter(p=>!p.isRetired&&p.nationality&&canonicalNationality(p.nationality)===canonical);
+    return buildNationalTeamRecord(world,canonical,ageRange,pool);
+  }
+  function nationalTeamPreviews(world,region=null,ageRange=null){
+    const byNation=new Map();
+    for(const p of world?.players||[]){if(p.isRetired||!p.nationality||p.nationality==='Не указано')continue;const nation=canonicalNationality(p.nationality);if(!byNation.has(nation))byNation.set(nation,[]);byNation.get(nation).push(p);}
     const names=[...new Set([...(D.nationalities||[]).map(canonicalNationality),...byNation.keys()])];
-    const selected=names.filter(nation=>!region||region==='Мир'||nationalRegionFor(nation)===region);
-    return selected.map(nation=>{
-      const countryPool=byNation.get(nation)||[];
-      const members=ensureNationalTeamPlayers(world,nation,ageRange,23,countryPool);
-      if(!byNation.has(nation))byNation.set(nation,countryPool);
-      const score=p=>Number(p.rating||0)+(Number(p.stats?.avgRating||0)*.3)+(Number(p.form||70)-70)*.035;
-      const sorted=members.slice().sort((a,b)=>score(b)-score(a)),roster=[];
-      NATIONAL_SQUAD_GROUPS.forEach(def=>{
-        sorted.filter(p=>playerPositionGroup(p.position)===def.group).slice(0,def.quota).forEach(p=>{if(!roster.includes(p))roster.push(p);});
-      });
-      sorted.forEach(p=>{if(roster.length<23&&!roster.includes(p))roster.push(p);});
-      const avg=arr=>arr.length?arr.reduce((sum,p)=>sum+Number(p.rating||0),0)/arr.length:0;
-      const gk=roster.filter(p=>p.position==='ВРТ'),def=roster.filter(p=>['ЦЗ','ЛЗ','ПЗ'].includes(p.position)),mid=roster.filter(p=>['ОПЗ','ЦП','АПЗ'].includes(p.position)),att=roster.filter(p=>['ЛВ','ПВ','ФРВ','НАП'].includes(p.position));
-      const power=avg(roster);
-      return {name:nation,region:nationalRegionFor(nation),power:Number(power.toFixed(1)),squad:roster,members:roster,depth:roster.length,poolDepth:members.length,ageBand:ageRange?.id||'Взрослая',goalkeeping:Number(avg(gk).toFixed(1)),defence:Number(avg(def).toFixed(1)),midfield:Number(avg(mid).toFixed(1)),attack:Number(avg(att).toFixed(1)),goalkeepers:gk.length,clubCount:new Set(roster.map(p=>p.clubId).filter(Boolean)).size,generatedCount:roster.filter(p=>p.nationalTeamGenerated).length};
+    return names.filter(nation=>!region||region==='Мир'||nationalRegionFor(nation)===region).map(nation=>{
+      const pool=(byNation.get(nation)||[]).filter(p=>!ageRange?(Number(p.age)>=18):(Number(p.age)>=ageRange.min&&Number(p.age)<=ageRange.max));
+      const top=pool.slice().sort((a,b)=>Number(b.rating||0)-Number(a.rating||0)).slice(0,23);
+      const power=top.length?top.reduce((sum,p)=>sum+Number(p.rating||0),0)/top.length:0;
+      return {name:nation,region:nationalRegionFor(nation),power:Number(power.toFixed(1)),depth:23,poolDepth:pool.length,generatedCount:pool.filter(p=>p.nationalTeamGenerated).length,availablePlayers:pool.length};
     }).sort((a,b)=>b.power-a.power||a.name.localeCompare(b.name,'ru'));
+  }
+  function nationalTeams(world,region=null,ageRange=null){
+    return nationalTeamPreviews(world,region,ageRange).map(t=>buildNationalTeamRecord(world,t.name,ageRange,(world.players||[]).filter(p=>!p.isRetired&&p.nationality&&canonicalNationality(p.nationality)===t.name)));
   }
   function initCountryCoefficients(world){
     world.countryCoefficients=world.countryCoefficients||{};
@@ -2665,5 +2677,5 @@ window.FO_ENGINE = (() => {
   }
   function rejectTransfer(world,transferId){const t=world.transfers.find(x=>x.id===transferId);if(!t||t.status!=='offer')return false;t.status='closed';t.closeReason='Отклонено пользователем';world.transfers.filter(x=>x.playerId===t.playerId&&x.id!==t.id&&x.status==='offer').forEach(x=>{x.status='closed';});return true;}
   function valueLabel(v){if(v>=1000)return `€${(v/1000).toFixed(2)} млрд`;if(v>=1)return `€${v.toFixed(1)} млн`;return `€${Math.round(v*1000)} тыс.`}
-  return {rand,pick,clamp,uid,cancelSimulation,initials,estimateValue,estimateWeeklyWage,estimateClubBudget,calculateTransferFee,leagueFinanceFactor,migrateWorld,worldSeasonComplete,simulateWorldToEnd,freshStats,createPlayer,buildInitialWorld,ensureSquad,ensureWorldSquads,updateSquadRoles,makeFixtures,simulateMatch,simulateRound,simulateToEnd,ensureLeague,resetLeagueSeason,standings,playerLeaders,addNews,generateSeasonTransfers,openTransferWindow,closeTransferWindow,requestPlayerContractOffers,requestTransferToClub,negotiatePlayerContract,acceptContractCounterOffer,negotiateTransferOffer,negotiateLoanOffer,acceptTransferCounterTerms,acceptTransfer,requestLoanToClub,requestClubLoan,cancelClubLoanRequest,requestLoanReturn,exerciseLoanBuyOption,retirePlayer,resumeCareer,processCareerWeek,rejectTransfer,generateOffersForPlayer,finishSeason,generateBeastAwards,settleClubFinances,ageSeason,applyPromotions,runContinentalCompetitions,runNationalTournaments,simulateNationalTournament,initializeSeasonCompetitions,ensureManagers,updateManagersAtSeasonEnd,addMatchResult,coefficientTable,clubCoefficientTable,nationalTeams,nationalRegionFor,initCountryCoefficients,finalizeCoefficientSeason,recordDraw,createCompetitionDraw,simulateScheduledCompetitions,PROMOTION_PAIRS,valueLabel};
+  return {rand,pick,clamp,uid,cancelSimulation,initials,estimateValue,estimateWeeklyWage,estimateClubBudget,calculateTransferFee,leagueFinanceFactor,migrateWorld,worldSeasonComplete,simulateWorldToEnd,freshStats,createPlayer,buildInitialWorld,ensureSquad,ensureWorldSquads,updateSquadRoles,makeFixtures,simulateMatch,simulateRound,simulateToEnd,ensureLeague,resetLeagueSeason,standings,playerLeaders,addNews,generateSeasonTransfers,openTransferWindow,closeTransferWindow,requestPlayerContractOffers,requestTransferToClub,negotiatePlayerContract,acceptContractCounterOffer,negotiateTransferOffer,negotiateLoanOffer,acceptTransferCounterTerms,acceptTransfer,requestLoanToClub,requestClubLoan,cancelClubLoanRequest,requestLoanReturn,exerciseLoanBuyOption,retirePlayer,resumeCareer,processCareerWeek,rejectTransfer,generateOffersForPlayer,finishSeason,generateBeastAwards,settleClubFinances,ageSeason,applyPromotions,runContinentalCompetitions,runNationalTournaments,simulateNationalTournament,initializeSeasonCompetitions,ensureManagers,updateManagersAtSeasonEnd,addMatchResult,coefficientTable,clubCoefficientTable,nationalTeams,nationalTeam,nationalTeamPreviews,nationalRegionFor,initCountryCoefficients,finalizeCoefficientSeason,recordDraw,createCompetitionDraw,simulateScheduledCompetitions,PROMOTION_PAIRS,valueLabel};
 })();
