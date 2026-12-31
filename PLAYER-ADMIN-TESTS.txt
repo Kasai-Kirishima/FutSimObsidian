@@ -1,0 +1,21 @@
+FUTSIM OBSIDIAN v1.6.58 — PLAYER EDITING / DELETE
+
+CHANGES
+- Added editable strong and weak traits to the player editor.
+- Existing traits are preselected; players can swap traits from the complete trait lists.
+- Shows current counts and remaining points.
+- Validates min 1 strength, min 2 weaknesses, max 5 each, and non-negative budget (6 + weaknesses - 2*strengths).
+- Added permanent Delete Player action in the player profile with a confirmation dialog.
+- Removes the player from the world roster, retired-player list and all player transfer records/offers.
+- Reassigns club captain if the deleted player was captain.
+- Cleans player-profile references from awards, news, match performances, competition archives and other stored records while preserving historical names/text/results.
+- Clears careerPlayerId if it pointed at the deleted player.
+
+TESTS
+- node --check passed for every JavaScript file.
+- Source-level deletePlayer test passed: roster, transfer list, retirement list, captain, awards, news, match references, historical names, career selection and save/render hooks.
+- Trait balance rule test passed for valid and invalid cases.
+- HTML/CSS local resource audit: no missing local references.
+
+LIMITATION
+- Interactive browser click test was blocked by the execution environment's browser navigation policy. UI controls and their event handlers were source-checked, but end-to-end pointer interaction was not independently verified in Chromium.
