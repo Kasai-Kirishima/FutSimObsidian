@@ -1,0 +1,37 @@
+FUTSIM OBSIDIAN v1.6.59 — TRANSFER MARKET TEST REPORT
+
+Tested base: v1.6.58 Player Management
+Season: 2018/19
+World size: 1,604 clubs; 35,869 players
+
+CHANGES
+- Broadened player eligibility across ratings, ages and squad roles. Transfer interest is no longer limited to unhappy players, expiring contracts and elite stars.
+- New market offers are generated every week while the window is open.
+- Weekly market searches are global; they are not restricted to the league currently being simulated.
+- Increased buyer offer capacity and offers per player, while keeping realistic power, position and budget matching.
+- Increased availability of free-agent and loan offers.
+- Indexed clubs by power and evaluate a bounded sample of suitable clubs to keep market scans performant.
+- Enforced a minimum seller squad size of 18 and minimum positional depth at the moment the deal completes.
+- Enforced a buyer squad ceiling of target size + 2 at the moment the deal completes.
+
+SUMMER WINDOW — THREE RANDOM FULL-WORLD RUNS
+Run 1: 362 completed transfers, 2,605 offers created.
+Run 2: 343 completed transfers, 2,465 offers created.
+Run 3: 353 completed transfers, 2,462 offers created.
+Summer range: 343–362 completed deals (about 23% of clubs involved on average, not a forced quota).
+
+WINTER WINDOW
+1,954 offers; 184 completed transfers.
+
+INTEGRATION CHECKS
+- Simulated four rounds of the English Premier League while allowing transfer market scans across all leagues.
+- The summer window closed automatically at week 4.
+- Completed transfers had unique player IDs; no player completed two moves in the same window.
+- Minimum final club squad: 18; maximum: 25.
+- Clubs below 18 players: 0.
+- Negative club budgets: 0.
+- Club/player counts remained unchanged (transfers only change club membership).
+- JavaScript syntax checks passed for all JS files.
+- ZIP archive integrity check passed.
+
+Note: transfer counts vary with generated market conditions and club budgets; the engine does not force a fixed number of deals.
